@@ -189,15 +189,15 @@ function ResultCard({ result, event, onReset }: { result: SimResult; event: stri
       <div className="grid grid-cols-3 gap-3 mb-6">
         <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-3 text-center border border-white">
           <p className="text-[10px] font-bold text-slate-400 mb-1">내 기록</p>
-          <p className="font-mono font-black text-sm text-slate-800">{formatSecondsToRecord(inputSeconds)}</p>
+          <p className="font-black text-sm text-slate-800">{formatSecondsToRecord(inputSeconds)}</p>
         </div>
         <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-3 text-center border border-white">
           <p className="text-[10px] font-bold text-slate-400 mb-1">1위 기록</p>
-          <p className="font-mono font-black text-sm text-amber-600">{formatSecondsToRecord(topRecord)}</p>
+          <p className="font-black text-sm text-amber-600">{formatSecondsToRecord(topRecord)}</p>
         </div>
         <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-3 text-center border border-white">
           <p className="text-[10px] font-bold text-slate-400 mb-1">1위와 차이</p>
-          <p className="font-mono font-black text-sm text-rose-500">+{gap.toFixed(2)}초</p>
+          <p className="font-black text-sm text-rose-500">+{gap.toFixed(2)}초</p>
         </div>
       </div>
 
@@ -361,7 +361,7 @@ export default function RankSimulatorPage() {
               onChange={e => { setRecordInput(e.target.value); setInputError('') }}
               onKeyDown={e => { if (e.key === 'Enter') handleSimulate() }}
               placeholder="예: 1:02.28 또는 1.02.28 또는 30.50"
-              className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-2xl font-mono font-bold text-lg text-slate-700 placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 transition-all text-center"
+              className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-lg text-slate-700 placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 transition-all text-center"
             />
             {/* Live parsed preview */}
             {recordInput.trim() && (() => {
@@ -369,7 +369,7 @@ export default function RankSimulatorPage() {
               if (parsed !== null) {
                 return (
                   <p className="text-xs font-bold text-emerald-600 mt-2 text-center">
-                    ✅ 인식된 기록: <span className="font-mono bg-emerald-50 px-2 py-0.5 rounded-lg">{formatSecondsToRecord(parsed)}</span>
+                    ✅ 인식된 기록: <span className="bg-emerald-50 px-2 py-0.5 rounded-lg">{formatSecondsToRecord(parsed)}</span>
                     <span className="text-slate-400 ml-1">({parsed.toFixed(2)}초)</span>
                   </p>
                 )

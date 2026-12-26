@@ -44,7 +44,7 @@ export function PageHeader({ title, settingKey, defaultDescription, icon }: Page
         .from('system_settings')
         .select('value')
         .eq('key', settingKey)
-        .single()
+        .maybeSingle()
       
       if (error || !data) {
         return defaultDescription

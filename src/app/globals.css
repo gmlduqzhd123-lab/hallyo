@@ -21,14 +21,21 @@
   --color-background: #F8FAFC;
 }
 
+/* 화면과 인쇄물에서 폼, 표, 외부 위젯도 같은 글꼴을 사용합니다. */
+:root {
+  --global-font: 'MaplestoryB', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+*, *::before, *::after, ::placeholder, ::file-selector-button {
+  font-family: var(--global-font) !important;
+}
+
 @layer base {
   html {
-    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
     scroll-padding: 5rem 0 calc(5rem + env(safe-area-inset-bottom));
     font-variant-numeric: tabular-nums;
   }
   h1, h2, h3 {
-    font-family: 'MaplestoryB', sans-serif;
     line-height: 1.35;
   }
   :focus-visible {

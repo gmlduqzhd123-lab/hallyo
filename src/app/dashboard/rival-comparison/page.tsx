@@ -59,7 +59,7 @@ function CustomTooltip({ active, payload, label }: Partial<TooltipContentProps>)
             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
             <span className="text-xs font-bold text-slate-600">{entry.name}</span>
           </div>
-          <span className="font-mono font-black text-sm" style={{ color: entry.color }}>
+          <span className="font-black text-sm" style={{ color: entry.color }}>
             {String(entry.name).includes('🔵') ? entry.payload.athleteARecord : entry.payload.athleteBRecord}
           </span>
         </div>
@@ -393,13 +393,13 @@ export default function RivalComparisonPage() {
                     return (
                       <tr key={row.event} className="hover:bg-slate-50/50 transition-colors">
                         <td className="px-5 py-3.5 font-bold text-slate-800">{row.event}</td>
-                        <td className={`px-5 py-3.5 text-center font-mono font-bold ${winner === 'A' ? 'text-blue-600 bg-blue-50/50' : 'text-slate-500'}`}>
+                        <td className={`px-5 py-3.5 text-center font-bold ${winner === 'A' ? 'text-blue-600 bg-blue-50/50' : 'text-slate-500'}`}>
                           {row.athleteARecord}
                         </td>
-                        <td className={`px-5 py-3.5 text-center font-mono font-bold ${winner === 'B' ? 'text-red-600 bg-red-50/50' : 'text-slate-500'}`}>
+                        <td className={`px-5 py-3.5 text-center font-bold ${winner === 'B' ? 'text-red-600 bg-red-50/50' : 'text-slate-500'}`}>
                           {row.athleteBRecord}
                         </td>
-                        <td className="px-5 py-3.5 text-center font-mono text-xs text-slate-400 font-bold">
+                        <td className="px-5 py-3.5 text-center text-xs text-slate-400 font-bold">
                           {diff != null ? `${diff.toFixed(2)}초` : '-'}
                         </td>
                         <td className="px-5 py-3.5 text-center">

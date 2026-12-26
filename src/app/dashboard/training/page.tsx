@@ -225,9 +225,6 @@ export default function SchedulePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-slate-50/50 to-white pointer-events-none"></div>
         
         <style dangerouslySetInnerHTML={{__html: `
-          .calendar-wrapper {
-            font-family: 'Nunito', 'NanumSquareRound', sans-serif;
-          }
           .calendar-wrapper .rbc-calendar { 
             border: none;
             position: relative;

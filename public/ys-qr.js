@@ -11,7 +11,7 @@
         '.yq-card .yq-title{margin:0;font-size:22px;font-weight:800;color:#0f172a}' +
         '.yq-card .yq-name{margin:2px 0 0;color:#475569;font-size:15px;font-weight:600}' +
         '.yq-card .yq-qr{display:block;width:min(100%,62vh,420px);height:auto;margin:12px auto;image-rendering:pixelated}' +
-        '.yq-card .yq-url{margin:0 0 4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;word-break:break-all;color:#0f172a}' +
+        '.yq-card .yq-url{margin:0 0 4px;font-size:16px;word-break:break-all;color:#0f172a}' +
         '.yq-card .yq-hint{margin:0 0 14px;color:#64748b;font-size:14px}' +
         '.yq-card .yq-close{font:inherit;font-weight:700;width:100%;padding:12px;border:0;border-radius:12px;background:#0f172a;color:#fff;cursor:pointer}';
 

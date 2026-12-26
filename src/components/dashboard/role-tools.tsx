@@ -80,7 +80,7 @@ function AthletePicker({ parent }: { parent: boolean }) {
   return <>
     <div className="flex flex-wrap items-center gap-3">
       <h2 className="text-lg">{parent ? '자녀 기록' : '내 기록'}</h2>
-      <select aria-label="홈에 표시할 선수" value={id} className="flex-1 max-w-full min-h-11 rounded-xl border px-3" onChange={e => select(e.target.value)}>
+      <select aria-label="기록을 확인할 선수" value={id} className="flex-1 max-w-full min-h-11 rounded-xl border px-3" onChange={e => select(e.target.value)}>
         <option value="">{data.athletes.length ? '선수 선택' : '등록된 선수가 없습니다'}</option>
         {data.athletes.map(a => <option key={a.id} value={a.id}>{a.name} {a.grade && '· ' + a.grade + '학년'}</option>)}
       </select>
@@ -146,7 +146,7 @@ function TeamTools() {
   </>
 }
 
-export function RoleHome() {
+export function RoleTools() {
   const role = useContext(DashboardRole)
   if (!role || role === 'guest') return null
   return (
