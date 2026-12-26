@@ -1,0 +1,26 @@
+@media print {
+  body:has(.award-print) {
+    background: white;
+    color: #102943;
+    print-color-adjust: exact;
+  }
+  body:has(.award-print) :is(aside, header, footer, nav, dialog, button, [data-sonner-toaster]),
+  body:has(.award-print) main > div:not(:has(.award-print)) { display: none !important; }
+  body:has(.award-print) :is(main, main > div, div:has(> main)) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+  }
+  .award-print { font-size: 9pt; line-height: 1.38; }
+  .award-print h1 { font-size: 19pt; }
+  .award-print h2 { font-size: 12pt; margin: 9pt 0 4pt; break-after: avoid; }
+  .award-print p { font-size: 9pt; margin: 6pt 0; }
+  .award-print .totals { padding: 7pt; background: #e8f3ff; font-size: 11pt; }
+  .award-print table { width: 100%; table-layout: fixed; font-size: 8.5pt; }
+  .award-print tr { break-inside: avoid; }
+  .award-print :is(th,td) { text-align: center; padding: 2pt; border-bottom: 1px solid #ddd; }
+  .award-print :is(th,td):first-child { text-align: left; width: 52%; }
+  .award-print th { color: white; background: #003f83; }
+  .award-print tbody tr:nth-child(even) { background: #f1f6fa; }
+}

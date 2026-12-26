@@ -29,10 +29,10 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
       />
       
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-3xl w-full max-w-lg shadow-[0_20px_60px_rgb(0,71,171,0.15)] overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between p-6 border-b border-slate-100">
+      <div role="dialog" aria-modal="true" aria-label={title} className="relative bg-white rounded-2xl w-full max-w-lg shadow-[0_20px_60px_rgb(0,71,171,0.15)] overflow-hidden flex flex-col max-h-[90dvh]">
+        <div className="flex items-center justify-between p-4 sm:px-6 border-b border-slate-100">
           <h2 className="text-xl font-bold text-accent-navy">{title}</h2>
-          <button 
+          <button type="button" aria-label="닫기"
             onClick={onClose}
             className="p-2 bg-slate-50 text-slate-400 hover:text-primary hover:bg-secondary/20 rounded-xl transition-colors"
           >
@@ -40,7 +40,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
           </button>
         </div>
         
-        <div className="p-6 overflow-y-auto">
+        <div className="p-4 sm:p-6 overflow-y-auto">
           {children}
         </div>
       </div>

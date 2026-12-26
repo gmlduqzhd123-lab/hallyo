@@ -8,13 +8,15 @@ import { useMutation } from '@tanstack/react-query'
 import { deleteRecord, updateRecord } from '@/app/actions/records'
 import { toast } from 'sonner'
 import { Modal } from '@/components/ui/modal'
-import { useForm } from 'react-hook-form'
+import { SwimTimeInput } from '@/components/ui/swim-time-input'
+import { timeProblem } from '@/lib/swim-times'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import type { SwimRecord } from '@/types/database'
 
 const editRecordSchema = z.object({
-  record_time: z.string().min(1, '기록을 입력해주세요.'),
+  record_time: z.string().refine(value => !timeProblem(value), '기록을 확인하세요.'),
   record_date: z.string().min(10, '기록일을 선택해주세요.'),
   match_type: z.string().optional().nullable(),
   rank: z.string().optional().nullable(),
@@ -26,7 +28,7 @@ export default function EventRecordTable({ eventRecords, userRole, athleteId }: 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [editingRecord, setEditingRecord] = useState<SwimRecord | null>(null)
 
-  const { register, handleSubmit, formState: { errors }, setValue } = useForm<EditFormValues>({
+  const { register, control, handleSubmit, formState: { errors }, setValue } = useForm<EditFormValues>({
     resolver: zodResolver(editRecordSchema),
   })
 
@@ -93,8 +95,8 @@ export default function EventRecordTable({ eventRecords, userRole, athleteId }: 
       {/* Mobile Card View */}
       <div className="md:hidden divide-y divide-slate-100">
         {eventRecords.map((record) => (
-          <div key={record.id} className="px-5 py-4 flex items-center gap-4">
-            <div className="flex-1 min-w-0">
+          <div key={record.id} className="px-3 py-4 flex flex-wrap items-center gap-2">
+            <div className="flex-1 min-w-24">
               <div className="font-bold text-slate-800 text-sm truncate">{record.schedules?.title || '기타 기록'}</div>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 <span className="text-xs text-slate-400 flex items-center gap-1">
@@ -128,14 +130,14 @@ export default function EventRecordTable({ eventRecords, userRole, athleteId }: 
             {canEdit && (
               <div className="flex gap-0.5 shrink-0">
                 <button 
-                  onClick={() => handleEditClick(record)}
-                  className="text-slate-400 hover:text-indigo-600 p-1.5 rounded-lg"
+                  aria-label="기록 수정" onClick={() => handleEditClick(record)}
+                  className="text-slate-600 hover:text-indigo-600 p-3 rounded-lg"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
                 <button 
-                  onClick={() => handleDeleteClick(record.id)}
-                  className="text-rose-400 hover:text-rose-600 p-1.5 rounded-lg"
+                  aria-label="기록 삭제" onClick={() => handleDeleteClick(record.id)}
+                  className="text-rose-600 hover:text-rose-700 p-3 rounded-lg"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -209,13 +211,13 @@ export default function EventRecordTable({ eventRecords, userRole, athleteId }: 
                 <td className="px-6 py-4 text-right">
                   <div className="flex justify-end gap-1">
                     <button 
-                      onClick={() => handleEditClick(record)}
+                      aria-label="기록 수정" onClick={() => handleEditClick(record)}
                       className="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-colors inline-flex"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button 
-                      onClick={() => handleDeleteClick(record.id)}
+                      aria-label="기록 삭제" onClick={() => handleDeleteClick(record.id)}
                       className="text-rose-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors inline-flex"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -232,17 +234,10 @@ export default function EventRecordTable({ eventRecords, userRole, athleteId }: 
       {canEdit && (
         <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="기록 수정">
           <form onSubmit={handleSubmit(onSubmitEdit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-bold text-accent-navy mb-1">기록 (초)</label>
-                <input 
-                  type="text" 
-                  {...register('record_time')} 
-                  className="w-full px-4 py-3 rounded-2xl border bg-slate-50" 
-                  placeholder="예: 1:02.09 또는 25.43" 
-                />
-                {errors.record_time && <p className="text-rose-500 text-xs font-bold mt-1 ml-1">{errors.record_time.message}</p>}
-              </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Controller control={control} name="record_time" defaultValue="" render={({ field, fieldState }) => (
+                <SwimTimeInput value={field.value} onChange={field.onChange} inputRef={field.ref} error={fieldState.error?.message} />
+              )} />
               <div>
                 <label className="block text-sm font-bold text-accent-navy mb-1">기록일</label>
                 <input type="date" {...register('record_date')} className="w-full px-4 py-3 rounded-2xl border bg-slate-50" />

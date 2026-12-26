@@ -5,6 +5,8 @@ import { useMutation } from '@tanstack/react-query'
 import { Download, Upload } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { toast } from 'sonner'
+import { SwimTimeInput } from '@/components/ui/swim-time-input'
+import { timeProblem } from '@/lib/swim-times'
 import { Modal } from '@/components/ui/modal'
 import { addRecordsBulk, type BulkRecordRow } from '@/app/actions/records'
 import { normalizeEventName, parseDateCell, parseRecordTime } from '@/lib/record-import'
@@ -36,6 +38,7 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
   const [times, setTimes] = useState<Record<string, string>>({})
   const [ranks, setRanks] = useState<Record<string, string>>({})
   const [preview, setPreview] = useState<PreviewRow[]>([])
+  const [errorsOnly, setErrorsOnly] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const rowsAthletes = showAll ? athletes : athletes.filter((a) => participantIds.includes(a.id))
@@ -48,9 +51,14 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
     },
     onSuccess: (count) => {
       toast.success(`기록 ${count}건을 등록했습니다.`, { style: { background: '#0047AB', color: 'white' } })
-      setTimes({})
-      setRanks({})
-      setPreview([])
+      if (tab === 'excel') {
+        setPreview(previous => previous.filter(p => p.problem))
+      } else {
+        // 표에서 가려진 선수의 미저장 입력과 엑셀 미리보기는 유지합니다.
+        const saved = new Set(rowsAthletes.map(a => a.id))
+        setTimes(previous => Object.fromEntries(Object.entries(previous).filter(([id]) => !saved.has(id))))
+        setRanks(previous => Object.fromEntries(Object.entries(previous).filter(([id]) => !saved.has(id))))
+      }
       onSaved()
     },
     onError: (err: Error) => toast.error(err.message),
@@ -62,7 +70,11 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
     const rows: BulkRecordRow[] = []
     for (const a of rowsAthletes) {
       const raw = times[a.id]?.trim()
-      if (!raw) continue
+      if (!raw && !ranks[a.id]) continue
+      if (timeProblem(raw || '')) {
+        document.getElementById('time-' + a.id)?.querySelector('input')?.focus()
+        return toast.error(a.name + ' 선수의 기록을 확인하세요.')
+      }
       const seconds = parseRecordTime(raw)
       if (seconds === null) return toast.error(`${a.name} 선수의 기록(${raw})을 알아볼 수 없습니다. 예: 25.43 또는 1:02.09`)
       const rank = ranks[a.id]?.trim()
@@ -128,6 +140,7 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
             },
           }
         })
+        setErrorsOnly(false)
         setPreview(rows)
         if (rows.length === 0) toast.error('엑셀에 기록이 없습니다.')
       } catch {
@@ -140,12 +153,20 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
   }
 
   const validPreview = preview.filter((p) => p.row).map((p) => p.row as BulkRecordRow)
+  const entered = rowsAthletes.filter(a => times[a.id] || ranks[a.id])
+  const tableErrors = entered.filter(a => timeProblem(times[a.id] || ''))
+  const close = () => {
+    if (saveMutation.isPending) return
+    if ((Object.values(times).some(Boolean) || Object.values(ranks).some(Boolean) || preview.length) &&
+      !window.confirm('입력 중인 기록과 미리보기를 닫을까요? 저장하지 않은 내용은 사라집니다.')) return
+    onClose()
+  }
   const tabClass = (active: boolean) =>
     `py-2 rounded-xl font-bold text-sm transition-colors ${active ? 'bg-white text-primary shadow-sm' : 'text-slate-500'}`
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="기록 한꺼번에 입력">
-      <div className="space-y-4">
+    <Modal isOpen={isOpen} onClose={close} title="기록 한꺼번에 입력">
+      <fieldset disabled={saveMutation.isPending} className="min-w-0 space-y-4">
         <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
           <button type="button" className={tabClass(tab === 'table')} onClick={() => setTab('table')}>표에 입력</button>
           <button type="button" className={tabClass(tab === 'excel')} onClick={() => setTab('excel')}>엑셀 업로드</button>
@@ -190,39 +211,31 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
               </label>
             )}
 
-            <div className="border rounded-2xl overflow-hidden">
-              <div className="grid grid-cols-[1fr_7rem_4rem] gap-2 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-500">
-                <span>선수</span><span>기록</span><span>순위</span>
-              </div>
-              <div className="divide-y max-h-[40vh] overflow-y-auto">
-                {rowsAthletes.map((a) => (
-                  <div key={a.id} className="grid grid-cols-[1fr_7rem_4rem] gap-2 items-center px-3 py-2">
-                    <span className="font-bold text-slate-700 truncate">{a.name} <span className="text-xs text-slate-400">{a.grade}학년</span></span>
-                    <input
-                      value={times[a.id] ?? ''}
-                      onChange={(e) => setTimes({ ...times, [a.id]: e.target.value })}
-                      inputMode="decimal"
-                      placeholder="25.43"
-                      className="w-full px-2 py-1.5 rounded-xl border bg-white text-sm"
-                    />
-                    <input
-                      value={ranks[a.id] ?? ''}
-                      onChange={(e) => setRanks({ ...ranks, [a.id]: e.target.value.replace(/[^0-9]/g, '') })}
-                      inputMode="numeric"
-                      className="w-full px-2 py-1.5 rounded-xl border bg-white text-sm"
-                    />
+            <p className="text-sm text-slate-600">1분 02.09초는 분에 1, 초에 02, 1/100초에 09를 입력하세요. 빈 줄은 건너뜁니다.</p>
+            <div className="panel divide-y">
+              {rowsAthletes.map(a => (
+                <div key={a.id} id={'time-' + a.id} className="p-3 space-y-2">
+                  <strong>{a.name} · {a.grade}학년</strong>
+                  <div className="grid grid-cols-[1fr_3.6rem] gap-2">
+                    <SwimTimeInput value={times[a.id]} label={a.name + ' 기록'}
+                      error={ranks[a.id] ? '순위와 함께 기록을 입력하세요.' : undefined}
+                      onChange={next => setTimes({ ...times, [a.id]: next })} />
+                    <label className="text-xs font-semibold text-slate-600">순위
+                      <input aria-label={a.name + ' 순위'} value={ranks[a.id] ?? ''} inputMode="numeric"
+                        onChange={e => setRanks({ ...ranks, [a.id]: e.target.value.replace(/[^0-9]/g, '').replace(/^0+/, '') })}
+                        className="w-full mt-1 h-11 text-base text-center rounded-xl border bg-white" />
+                    </label>
                   </div>
-                ))}
-                {rowsAthletes.length === 0 && <p className="px-3 py-6 text-center text-sm text-slate-400 font-bold">선수가 없습니다.</p>}
-              </div>
+                </div>
+              ))}
+              {!rowsAthletes.length && <p className="p-4 text-center text-slate-600">참여 선수를 확인해 주세요.</p>}
             </div>
-            <p className="text-xs text-slate-500">기록을 적은 선수만 등록됩니다. 1분이 넘으면 1:02.09 처럼 적어 주세요. 저장한 뒤 다른 종목을 골라 이어서 입력할 수 있습니다.</p>
-
+            <p role="status" className="text-sm font-semibold">입력 {entered.length}건 · 수정 필요 {tableErrors.length}건</p>
             <button
               type="button"
-              disabled={saveMutation.isPending}
+              disabled={saveMutation.isPending || !entered.length}
               onClick={handleSaveTable}
-              className="w-full py-3.5 rounded-2xl font-bold text-white bg-accent-navy hover:bg-blue-900 disabled:opacity-50"
+              className="sticky bottom-0 w-full py-3.5 rounded-2xl font-bold text-white bg-accent-navy hover:bg-blue-900 disabled:opacity-50"
             >
               {saveMutation.isPending ? '저장 중…' : '이 종목 기록 저장'}
             </button>
@@ -244,8 +257,14 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
 
             {preview.length > 0 && (
               <>
+                {preview.length !== validPreview.length && (
+                  <label className="flex items-center gap-2 text-sm font-semibold">
+                    <input type="checkbox" checked={errorsOnly} onChange={e => setErrorsOnly(e.target.checked)} />
+                    오류가 있는 줄만 보기 ({preview.length - validPreview.length}건)
+                  </label>
+                )}
                 <div className="border rounded-2xl divide-y max-h-[40vh] overflow-y-auto text-sm">
-                  {preview.map((p) => (
+                  {preview.filter(p => !errorsOnly || p.problem).map((p) => (
                     <div key={p.line} className={`px-3 py-2 flex gap-2 ${p.problem ? 'bg-rose-50' : ''}`}>
                       <span className="text-slate-400 w-8 shrink-0">{p.line}</span>
                       <span className="font-bold text-slate-700 flex-1 min-w-0 truncate">{p.name || '-'} · {p.event || '-'} · {p.time || '-'}</span>
@@ -260,7 +279,7 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
                   type="button"
                   disabled={saveMutation.isPending || validPreview.length === 0}
                   onClick={() => saveMutation.mutate(validPreview)}
-                  className="w-full py-3.5 rounded-2xl font-bold text-white bg-accent-navy hover:bg-blue-900 disabled:opacity-50"
+                  className="sticky bottom-0 w-full py-3.5 rounded-2xl font-bold text-white bg-accent-navy hover:bg-blue-900 disabled:opacity-50"
                 >
                   {saveMutation.isPending ? '저장 중…' : `${validPreview.length}건 저장`}
                 </button>
@@ -268,7 +287,7 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
             )}
           </>
         )}
-      </div>
+      </fieldset>
     </Modal>
   )
 }

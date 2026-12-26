@@ -1,61 +1,71 @@
+'use client'
+
+import { useContext, useLayoutEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { Timer, Trophy, ArrowRight, Activity } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
+import { createClient } from '@/utils/supabase/client'
+import { ListState } from './list-state'
 
-import { PageHeader } from '@/components/ui/page-header'
+export default function SchoolRecords() {
+  const { filters, update } = useContext(ListState)
+  const { grade, name, scroll } = filters
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ['school-record-list'],
+    queryFn: async () => {
+      const { data, error } = await createClient().from('athletes').select('id,name,grade,gender')
+        .eq('is_deleted', false).is('graduated_year', null)
+        .order('grade', { ascending: false }).order('name')
+      if (error) throw error
+      return data
+    },
+  })
 
-export default function RecordsSelectionPage() {
+  useLayoutEffect(() => {
+    if (!scroll || !data) return
+    // Next.js의 경로 이동 스크롤 처리가 끝난 뒤 명단 위치를 복원합니다.
+    const frame = requestAnimationFrame(() => window.scrollTo(0, scroll))
+    return () => cancelAnimationFrame(frame)
+  }, [scroll, data])
+
+  const rows = data?.filter(a => (!grade || String(a.grade) === grade) && a.name.includes(name.trim())) ?? []
+  const grades = [...new Set(data?.map(a => a.grade).filter(Boolean))].sort()
   return (
-    <div className="space-y-6">
-      <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-5">
-          <Timer className="w-48 h-48" />
-        </div>
-        <div className="relative z-10">
-          <PageHeader 
-            title="선수 기록" 
-            settingKey="desc_records" 
-            defaultDescription="조회하고자 하는 기록의 종류를 선택해주세요." 
-          />
+    <div className="space-y-4">
+      <div className="flex flex-col lg:flex-row gap-3">
+        <label className="panel flex items-center px-4 gap-2 flex-1 focus-within:ring-2 ring-primary">
+          <Search className="text-slate-500" size={18} />
+          <input type="search" autoComplete="off" aria-label="선수 이름" placeholder="선수 이름으로 검색" value={name}
+            onChange={e => update({ name: e.target.value, grade, scroll: 0 })} className="min-w-0 flex-1 py-3 outline-none" />
+        </label>
+        <div role="group" aria-label="학년" className="flex gap-2 flex-wrap">
+          {['', ...grades.map(String)].map(g =>
+            <button key={g} className="utility aria-pressed:bg-sky-100 aria-pressed:text-primary aria-pressed:border-primary"
+              aria-pressed={grade === g} onClick={() => update({ name, grade: g, scroll: 0 })}>{g ? g + '학년' : '전체'}</button>
+          )}
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Local Athletes Card */}
-        <Link href="/dashboard/records/local" className="group relative bg-gradient-to-br from-indigo-500 to-blue-600 rounded-[32px] p-8 md:p-10 text-white overflow-hidden shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:-translate-y-1 transition-all duration-300">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 transition-transform duration-700 group-hover:scale-110"></div>
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-sky-300/20 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
-          
-          <div className="relative z-10">
-            <div className="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center backdrop-blur-md mb-6 border border-white/30 group-hover:scale-110 transition-transform duration-300">
-              <Activity className="w-8 h-8 text-white" />
-            </div>
-            <h2 className="text-2xl md:text-3xl font-black mb-3 break-keep">여수한려초 수영부<br/>선수 기록</h2>
-            <p className="text-blue-100 font-medium mb-8 break-keep text-lg">교내 수영부 선수들의 대회별 세부 기록과 개인 최고 기록(PB)을 확인합니다.</p>
-            
-            <div className="flex items-center gap-2 font-bold text-white group-hover:gap-4 transition-all bg-white/10 inline-flex px-5 py-2.5 rounded-xl border border-white/20 backdrop-blur-sm">
-              기록 보기 <ArrowRight className="w-5 h-5" />
-            </div>
+      {isPending ? <p role="status">선수 목록을 불러오고 있어요.</p>
+        : isError ? <p role="alert">선수를 불러오지 못했습니다. <button className="utility" onClick={() => refetch()}>다시 시도</button></p>
+        : <>
+          <div className="flex items-center justify-between text-sm text-slate-600 min-h-11">
+            <span role="status">우리 학교 · {rows.length}명</span>
+            {(name || grade) && <button className="font-bold text-primary py-3" onClick={() => update({ name: '', grade: '', scroll: 0 })}>검색 초기화</button>}
           </div>
-        </Link>
-
-        {/* National Athletes Card */}
-        <Link href="/dashboard/records/nationwide" className="group relative bg-gradient-to-br from-amber-500 to-orange-500 rounded-[32px] p-8 md:p-10 text-white overflow-hidden shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 hover:-translate-y-1 transition-all duration-300">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 transition-transform duration-700 group-hover:scale-110"></div>
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-yellow-300/20 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
-          
-          <div className="relative z-10">
-            <div className="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center backdrop-blur-md mb-6 border border-white/30 group-hover:scale-110 transition-transform duration-300">
-              <Trophy className="w-8 h-8 text-white" />
-            </div>
-            <h2 className="text-2xl md:text-3xl font-black mb-3 break-keep">전국 선수<br/>공식 기록</h2>
-            <p className="text-amber-100 font-medium mb-8 break-keep text-lg">전국 대회에서 활약하는 타 학교 및 주요 선수들의 공식 대회 기록을 확인합니다.</p>
-            
-            <div className="flex items-center gap-2 font-bold text-white group-hover:gap-4 transition-all bg-white/10 inline-flex px-5 py-2.5 rounded-xl border border-white/20 backdrop-blur-sm">
-              기록 보기 <ArrowRight className="w-5 h-5" />
-            </div>
+          {!rows.length && <p className="panel p-6 text-center">{data.length ? '선수 이름이나 학년을 바꿔 보세요.' : '등록된 선수가 없습니다.'}</p>}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {rows.map(a => (
+              <Link key={a.id} href={'/dashboard/records/' + a.id} prefetch={false}
+                onClick={() => update({ ...filters, scroll: window.scrollY })}
+                className="panel p-4 flex items-center justify-between hover:border-primary">
+                <span><strong>{a.name}</strong><span className="block text-sm text-slate-600 mt-1">
+                  {a.grade ? a.grade + '학년' : '학년 미등록'} · {a.gender === 'M' ? '남' : '여'}
+                </span></span>
+                <ChevronRight size={20} className="text-primary" />
+              </Link>
+            ))}
           </div>
-        </Link>
-      </div>
+        </>}
     </div>
   )
 }

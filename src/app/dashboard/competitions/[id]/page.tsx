@@ -5,8 +5,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
 import { ArrowLeft, Trophy, Plus, ListPlus, Trash2, MapPin, Users, UserPlus, Check, Building, Utensils, ExternalLink, Edit2 } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
+import { CompetitionCoverage } from '@/components/press/meet-links'
 import { BulkRecordModal } from '@/components/competitions/bulk-record-modal'
-import { useForm, useWatch } from 'react-hook-form'
+import { SwimTimeInput } from '@/components/ui/swim-time-input'
+import { timeProblem } from '@/lib/swim-times'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { addRecord, deleteRecord, updateRecord } from '@/app/actions/records'
@@ -30,7 +33,7 @@ type EditFormValues = z.infer<typeof editSchema>
 const schema = z.object({
   athlete_id: z.string().min(1, '선수를 선택해주세요.'),
   event_name: z.string().min(1, '종목을 선택해주세요.'),
-  record_time: z.string().min(1, '기록을 입력해주세요.'),
+  record_time: z.string().refine(value => !timeProblem(value), '기록을 확인하세요.'),
   record_date: z.string().min(10, '기록일을 선택해주세요.'),
   match_type: z.string().optional().nullable(),
   rank: z.string().optional().nullable(),
@@ -407,6 +410,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
+      <CompetitionCoverage date={competition.date} title={competition.title} />
       <div className="flex justify-between items-center mt-12 mb-6">
         <h2 className="text-2xl font-black text-accent-navy flex items-center gap-2">
           <Users className="w-6 h-6 text-indigo-500" />
@@ -452,6 +456,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
         {canEdit && (
           <div className="flex flex-wrap gap-2 justify-end">
             <button
+              id="record-entry"
               onClick={() => setIsBulkModalOpen(true)}
               className="flex items-center gap-2 bg-secondary/15 hover:bg-secondary/25 text-primary px-5 py-3 rounded-2xl font-bold transition-all"
             >
@@ -719,17 +724,10 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
             {errors.event_name && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.event_name.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-bold text-accent-navy mb-1">기록</label>
-              <input 
-                type="text" 
-                {...register('record_time')} 
-                className="w-full px-4 py-3 rounded-2xl border bg-slate-50" 
-                placeholder="예: 1:02.09 또는 25.43" 
-              />
-              {errors.record_time && <p className="text-rose-500 text-xs font-bold mt-1 ml-1">{errors.record_time.message}</p>}
-            </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Controller control={control} name="record_time" defaultValue="" render={({ field, fieldState }) => (
+              <SwimTimeInput value={field.value} onChange={field.onChange} inputRef={field.ref} error={fieldState.error?.message} />
+            )} />
             <div>
               <label className="block text-sm font-bold text-accent-navy mb-1">기록일</label>
               <input type="date" {...register('record_date')} className="w-full px-4 py-3 rounded-2xl border bg-slate-50" />
@@ -793,17 +791,10 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
             {errors.event_name && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.event_name.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-bold text-accent-navy mb-1">기록 (초)</label>
-              <input 
-                type="text" 
-                {...register('record_time')} 
-                className="w-full px-4 py-3 rounded-2xl border bg-slate-50" 
-                placeholder="예: 1:02.09 또는 25.43" 
-              />
-              {errors.record_time && <p className="text-rose-500 text-xs font-bold mt-1 ml-1">{errors.record_time.message}</p>}
-            </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Controller control={control} name="record_time" defaultValue="" render={({ field, fieldState }) => (
+              <SwimTimeInput value={field.value} onChange={field.onChange} inputRef={field.ref} error={fieldState.error?.message} />
+            )} />
             <div>
               <label className="block text-sm font-bold text-accent-navy mb-1">기록일</label>
               <input type="date" {...register('record_date')} className="w-full px-4 py-3 rounded-2xl border bg-slate-50" />

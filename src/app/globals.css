@@ -21,32 +21,29 @@
   --color-background: #F8FAFC;
 }
 
-/*
- * 🔒 글꼴 강제 적용 규칙 (Unlayered — 최고 우선순위)
- * 
- * @layer 바깥에 배치하여 Tailwind의 어떤 규칙보다도 높은 우선순위를 가집니다.
- * 모든 요소(*, ::before, ::after)에 !important로 적용하므로
- * React inline style이나 컴포넌트 로컬 스타일이 절대 이를 override할 수 없습니다.
- */
-:root {
-  --global-font: 'MaplestoryB';
-}
-
-*, *::before, *::after {
-  font-family: 'MaplestoryB', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
-}
-
 @layer base {
+  html {
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+    scroll-padding: 5rem 0 calc(5rem + env(safe-area-inset-bottom));
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 {
+    font-family: 'MaplestoryB', sans-serif;
+    line-height: 1.35;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  button:enabled { cursor: pointer; }
+  :where(button, a, input, select, textarea) { touch-action: manipulation; }
+  :where(main) { overflow-wrap: anywhere; }
   * {
     border-color: #e2e8f0;
   }
   body {
     background-color: var(--color-background);
     color: #1e293b;
-    /* Prevent text selection and web view highlights */
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
     word-break: keep-all;
   }
@@ -72,4 +69,22 @@
     user-select: auto;
     -webkit-user-select: auto;
   }
+}
+
+@layer components {
+  .utility {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold hover:bg-sky-50;
+  }
+  .mobile-nav {
+    @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white px-2 pt-1 md:hidden;
+    padding-bottom: calc(.25rem + env(safe-area-inset-bottom));
+  }
+  .mobile-nav > * {
+    @apply flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold text-slate-600;
+  }
+  .mobile-nav [aria-current] {
+    @apply bg-sky-50 text-primary font-bold;
+  }
+  body:has(dialog[open]) { overflow: hidden; }
+  .panel { @apply rounded-2xl bg-white border border-slate-200 shadow-sm; }
 }

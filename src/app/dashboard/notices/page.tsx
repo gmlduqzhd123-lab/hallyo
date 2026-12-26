@@ -51,7 +51,7 @@ export default function NoticesPage() {
     onError: (err: Error) => toast.error(err.message),
   })
 
-  const { data: notices, isPending } = useQuery({
+  const { data: notices, isPending, isError, refetch } = useQuery({
     queryKey: ['notices'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -105,21 +105,21 @@ export default function NoticesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 panel p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-secondary/20 text-primary rounded-xl shrink-0">
             <Bell className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-2xl font-black text-accent-navy">공지사항</h1>
-            <p className="text-sm text-slate-500 font-medium break-keep">전체 학생 및 학부모 전달 사항을 관리하세요.</p>
+            <p className="text-sm text-slate-500 font-medium break-keep">수영부에서 전하는 소식을 확인하세요.</p>
           </div>
         </div>
 
         {['admin', 'coach', 'developer'].includes(profile?.role as string) && (
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="w-full sm:w-auto flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-primary/30 shrink-0 whitespace-nowrap"
+            className="w-full sm:w-auto flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm shrink-0 whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />
             새 공지 작성
@@ -130,11 +130,13 @@ export default function NoticesPage() {
       <div className="space-y-4">
         {isPending ? (
           <div className="py-12 text-center text-slate-400">불러오는 중...</div>
+        ) : isError ? (
+          <p role="alert">공지사항을 불러오지 못했습니다. <button className="utility" onClick={() => refetch()}>다시 시도</button></p>
         ) : notices?.length === 0 ? (
           <div className="py-12 text-center text-slate-400 font-medium bg-white rounded-3xl border border-slate-100">등록된 공지사항이 없습니다.</div>
         ) : (
           notices?.map((notice) => (
-            <div key={notice.id} id={notice.id} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 scroll-mt-24">
+            <div key={notice.id} id={notice.id} className="panel p-4 sm:p-6 scroll-mt-24">
               <div className="flex justify-between items-start mb-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-bold text-accent-navy min-w-0 wrap-anywhere">{notice.title}</h2>

@@ -16,7 +16,7 @@ const GUEST_PATHS = [
   '/storage/photos',
 ]
 // 하위 주소는 막고 이 주소만 (대회 상세에는 참가 선수가 나옴)
-const GUEST_EXACT_PATHS = ['/dashboard/competitions']
+const GUEST_EXACT_PATHS = ['/dashboard/awards', '/dashboard/competitions']
 
 export function isGuestPath(pathname: string) {
   return GUEST_EXACT_PATHS.includes(pathname) || GUEST_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))

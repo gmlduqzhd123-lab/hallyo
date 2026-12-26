@@ -1,0 +1,26 @@
+@media print {
+  body:has(.press-report) {
+    background: white;
+    print-color-adjust: exact;
+    color: #163a5b;
+  }
+  body:has(.press-report) :is(aside, header, footer, nav, dialog, button, [data-sonner-toaster]),
+  body:has(.press-report) main > div:not(:has(.press-report)) { display: none !important; }
+  body:has(.press-report) :is(main, main > div, div:has(> main)) {
+    min-height: 0;
+    display: block;
+    padding: 0;
+    margin: 0;
+  }
+  .press-report > * { margin: 0 0 8pt; }
+  .press-report > div { padding: 12pt; }
+  .press-report h2 { font-size: 17pt; }
+  .press-report dl { grid-template-columns: repeat(6, 1fr); margin-top: 7pt; padding-top: 5pt; }
+  .press-report dd { font-size: 16pt; }
+  .press-report h3 { font-size: 12pt; margin: 0 0 5pt; }
+  .press-report section { padding: 8pt 11pt; box-shadow: none; }
+  .press-report tr, .press-report li { break-inside: avoid; }
+  .press-report :is(td, th) { padding-block: 2pt; font-size: 9pt; }
+  .press-report a { padding-block: 3pt; font-size: 9pt; }
+  .press-report p, .press-report li span { font-size: 8.5pt; line-height: 1.45; }
+}

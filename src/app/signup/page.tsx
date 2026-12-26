@@ -48,44 +48,47 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,71,171,0.12)] p-8 relative overflow-hidden">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,71,171,0.12)] p-6 sm:p-8 relative overflow-hidden">
         {/* Decorative blobs */}
         <div className="hidden md:block absolute top-0 right-0 w-32 h-32 bg-secondary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
         <div className="hidden md:block absolute bottom-0 left-0 w-32 h-32 bg-accent-pink/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
         
-        <div className="text-center mb-10 relative z-10">
-          <div className="mx-auto w-28 h-28 flex items-center justify-center mb-4">
+        <div className="text-center mb-7 relative z-10">
+          <div className="mx-auto w-20 h-20 flex items-center justify-center mb-4">
             <Image src="/logo.png" alt="여수한려초 수영부 로고" width={112} height={112} className="w-full h-full object-contain rounded-full shadow-md" />
           </div>
-          <h1 className="text-2xl font-bold text-accent-navy mb-2">회원가입</h1>
-          <p className="text-secondary-hover font-semibold tracking-wide">HALLYOSWIM</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-accent-navy mb-2">회원가입</h1>
+          <p className="text-primary font-semibold tracking-wide">HALLYOSWIM</p>
         </div>
 
         <form className="space-y-5 relative z-10" onSubmit={handleSubmit((data) => handleSignup(data))}>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-2 ml-1">이름</label>
+            <label htmlFor="name" className="block text-sm font-bold text-slate-700 mb-2 ml-1">이름</label>
             <input 
               type="text" 
               placeholder="홍길동"
+              id="name" autoComplete="username" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined}
               {...register('name')}
               className={`w-full px-5 py-4 bg-slate-50 border-2 ${errors.name ? 'border-rose-400' : 'border-transparent focus:border-primary'} focus:bg-white rounded-2xl outline-none transition-all text-slate-800 placeholder-slate-400`}
             />
-            {errors.name && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.name.message}</p>}
+            {errors.name && <p id="name-error" role="alert" className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.name.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-2 ml-1">비밀번호</label>
+            <label htmlFor="password" className="block text-sm font-bold text-slate-700 mb-2 ml-1">비밀번호</label>
             <input 
               type="password" 
               placeholder="••••••••"
+              id="password" autoComplete="new-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined}
               {...register('password')}
               className={`w-full px-5 py-4 bg-slate-50 border-2 ${errors.password ? 'border-rose-400' : 'border-transparent focus:border-primary'} focus:bg-white rounded-2xl outline-none transition-all text-slate-800 placeholder-slate-400`}
             />
-            {errors.password && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.password.message}</p>}
+            {errors.password && <p id="password-error" role="alert" className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.password.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-2 ml-1">역할 (Role)</label>
+            <label htmlFor="role" className="block text-sm font-bold text-slate-700 mb-2 ml-1">역할 (Role)</label>
             <select 
+              id="role" autoComplete="off" aria-invalid={!!errors.role} aria-describedby={errors.role ? "role-error" : undefined}
               {...register('role')}
               className={`w-full px-5 py-4 bg-slate-50 border-2 ${errors.role ? 'border-rose-400' : 'border-transparent focus:border-primary'} focus:bg-white rounded-2xl outline-none transition-all text-slate-800`}
               defaultValue="athlete"
@@ -95,7 +98,7 @@ export default function SignupPage() {
               <option value="coach">지도자 (Coach)</option>
               <option value="guest">일반인 (Guest)</option>
             </select>
-            {errors.role && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.role.message}</p>}
+            {errors.role && <p id="role-error" role="alert" className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.role.message}</p>}
           </div>
           
           <div className="pt-4 space-y-3">

@@ -1,5 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+import { AlumniLink, DistanceNote } from '@/components/press/history'
+import { CoachLink, TeamHonors } from '@/components/awards/stories'
 import { useState, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
@@ -53,7 +56,7 @@ export default function HallOfFamePage() {
   const userRole = userProfile?.role || 'viewer'
   const userId = userProfile?.id
 
-  const { data: records, isPending } = useQuery({
+  const { data: records, isPending, isError } = useQuery({
     queryKey: ['hall_of_fame'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -356,11 +359,16 @@ export default function HallOfFamePage() {
         </div>
       )}
 
-      {/* Hall of Fame List */}
+      <CoachLink />
+      <AlumniLink />
+      <TeamHonors />
+      <h2 className="text-xl text-accent-navy">선수 명예의 전당</h2>
       {isPending ? (
         <div className="flex justify-center py-20">
           <div className="w-10 h-10 border-4 border-amber-200 border-t-amber-500 rounded-full animate-spin"></div>
         </div>
+      ) : isError ? (
+        <p role="alert">선수 명예의 전당을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>
       ) : records?.length === 0 ? (
         <div className="bg-white rounded-[32px] p-16 text-center border border-slate-100 shadow-sm flex flex-col items-center">
           <div className="w-24 h-24 bg-amber-50 text-amber-300 rounded-full flex items-center justify-center mb-6">
@@ -408,6 +416,12 @@ export default function HallOfFamePage() {
 
                 <h3 className="text-2xl font-black text-slate-800 mb-1 break-keep">{record.athlete_name}</h3>
                 <h4 className="text-lg font-bold text-amber-600 mb-4 break-keep">{record.achievement}</h4>
+                <DistanceNote achievement={record.achievement} />
+                {record.achievement.includes('파리올림픽 수영 국가대표') && (
+                  <Link href="/dashboard/hall-of-fame/coach#alumni" className="inline-flex items-center min-h-11 text-sm font-bold text-primary underline">
+                    졸업생 이야기 · 접영 50m 결승 기록의 변화
+                  </Link>
+                )}
                 
                 {record.story && (
                   <div className="mt-2 bg-slate-50 p-5 rounded-2xl text-slate-600 text-sm leading-relaxed relative italic flex-1 border border-slate-100">
@@ -510,6 +524,7 @@ export default function HallOfFamePage() {
           >
             <h3 className="text-white text-2xl md:text-3xl font-black mb-2 break-keep">{viewingRecord.athlete_name}</h3>
             <p className="text-amber-400 font-bold text-lg md:text-xl mb-6 break-keep">{viewingRecord.achievement}</p>
+            <DistanceNote achievement={viewingRecord.achievement} />
             
             {viewingRecord.story && (
               <p className="text-white/80 text-sm md:text-base leading-relaxed italic mb-6">&quot;{viewingRecord.story}&quot;</p>

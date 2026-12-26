@@ -9,6 +9,7 @@ import { Activity, TrendingUp, Medal, AlertCircle, Target, Zap, CheckCircle, Pla
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, type TooltipContentProps } from 'recharts'
 import { PageHeader } from '@/components/ui/page-header'
 import type { AthleteAdvice, AthleteRow, NationwideRanking, SwimRecord, TrainingVideo } from '@/types/database'
+import { AthleteAwards } from '@/components/awards/roster'
 import { PUBLIC_ATHLETE_COLUMNS } from '@/lib/athletes'
 
 // 종목별 내 최고 기록과 전국 기준 비교
@@ -402,7 +403,7 @@ function RecordAnalysisContent() {
         icon={<Activity className="w-8 h-8 text-primary" />}
       />
 
-      <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 mb-6">
+      <div className="panel p-4 sm:p-6 mb-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-800">분석 대상 선수 선택</h2>
@@ -466,7 +467,7 @@ function RecordAnalysisContent() {
       ) : selectedAthleteData ? (
         <div className="space-y-6">
           {/* AI Advice Card */}
-          <div className="bg-gradient-to-br from-indigo-500 to-primary text-white rounded-3xl p-8 shadow-lg relative overflow-hidden">
+          <div className="bg-primary text-white rounded-2xl p-5 sm:p-7 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
             
             <div className="relative z-10">
@@ -553,9 +554,11 @@ function RecordAnalysisContent() {
             </div>
           </div>
 
+          <AthleteAwards key={selectedAthleteData.id} athleteId={selectedAthleteData.id} name={selectedAthleteData.name} />
+
           {/* Charts Area */}
           {selectedAthleteData.eventDetails.length > 0 ? (
-            <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
+            <div className="panel p-4 lg:p-6">
               <h3 className="text-xl font-black text-slate-800 mb-6 flex items-center gap-2">
                 <Activity className="w-6 h-6 text-primary" /> 전국 기록 비교 차트
               </h3>
@@ -633,7 +636,7 @@ function RecordAnalysisContent() {
             const chartData = selectedAthleteData.historyChartData.filter((d) => d[activeEvent] !== undefined);
             
             return (
-            <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
+            <div className="panel p-4 lg:p-6">
               <h3 className="text-xl font-black text-slate-800 mb-6 flex items-center gap-2">
                 <TrendingUp className="w-6 h-6 text-primary" /> 나의 기록 단축 성장 곡선
               </h3>

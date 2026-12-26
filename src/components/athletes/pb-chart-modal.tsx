@@ -9,6 +9,8 @@ import { AlertCircle, Plus, Trash2 } from 'lucide-react'
 import { addRecord, deleteRecord } from '@/app/actions/records'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
+import { SwimTimeInput } from '@/components/ui/swim-time-input'
+import { timeProblem } from '@/lib/swim-times'
 import { formatTimeSeconds, parseTimeInput } from '@/utils/time'
 
 interface Props {
@@ -65,6 +67,7 @@ export function PbChartModal({ isOpen, onClose, athleteId, athleteName }: Props)
   const addMutation = useMutation({
     mutationFn: async () => {
       if (!athleteId || !recordTime || !recordDate || !selectedEvent) throw new Error('필수 정보를 입력해주세요.')
+      if (timeProblem(recordTime)) throw new Error(timeProblem(recordTime))
       const finalRecordTime = parseTimeInput(recordTime)
       const formData = new FormData()
       formData.append('athlete_id', athleteId)
@@ -273,7 +276,7 @@ export function PbChartModal({ isOpen, onClose, athleteId, athleteName }: Props)
 
             {isAdding && (
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-4 space-y-4 shadow-sm">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1">기록일 <span className="text-rose-500">*</span></label>
                     <input 
@@ -283,16 +286,7 @@ export function PbChartModal({ isOpen, onClose, athleteId, athleteName }: Props)
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1">기록 <span className="text-rose-500">*</span></label>
-                    <input 
-                      type="text" 
-                      value={recordTime} 
-                      onChange={e => setRecordTime(e.target.value)}
-                      placeholder="예: 1:02.09 또는 25.43"
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-                    />
-                  </div>
+                  <SwimTimeInput value={recordTime} onChange={setRecordTime} />
                 </div>
 
                 <div className="pt-2">
