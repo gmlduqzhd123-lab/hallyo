@@ -5,7 +5,7 @@ import EventRecordChart from './EventRecordChart'
 import EventRecordTable from './EventRecordTable'
 import AddAthleteRecord from './AddAthleteRecord'
 import type { SwimRecord } from '@/types/database'
-import { normalizeEventName } from '@/lib/record-import'
+import { isRelay, normalizeEventName } from '@/lib/record-import'
 import { newestFirst, summarizeTimes } from '@/lib/swim-times'
 import { AthleteAwards } from '@/components/awards/roster'
 import { PUBLIC_ATHLETE_COLUMNS } from '@/lib/athletes'
@@ -96,16 +96,18 @@ export default async function AthleteRecordsPage({ params }: { params: Promise<{
                 <h2 className="text-lg font-black text-accent-navy">{event}</h2>
               </div>
               
-              <dl className="grid grid-cols-3 text-center py-4 divide-x border-b">
+              {isRelay(event) ? (
+                <p className="px-6 py-3 text-sm text-primary">단체전 팀 기록 · 개인 최고 기록에서 제외</p>
+              ) : <dl className="grid grid-cols-3 text-center py-4 divide-x border-b">
                 {summarizeTimes(eventRecords.map(r => Number(r.record_time))).map(({ label, value }) => (
                   <div key={label}>
                     <dt className="text-xs sm:text-sm text-slate-600">{label}</dt>
                     <dd className="mt-1 font-bold text-primary text-sm sm:text-xl tabular-nums">{value}</dd>
                   </div>
                 ))}
-              </dl>
+              </dl>}
               {/* Add the Chart here if there are at least 2 data points for a meaningful trend */}
-              {eventRecords.length > 1 && (
+              {!isRelay(event) && eventRecords.length > 1 && (
                 <div className="px-6 pt-6 pb-2 border-b border-slate-50">
                   <h3 className="text-sm font-bold text-slate-500 mb-2">기록 성장 추이</h3>
                   <EventRecordChart records={eventRecords} />

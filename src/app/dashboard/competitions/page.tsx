@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
 import { Calendar, Plus, Trash2, MapPin, Edit2, List, Map as MapIcon } from 'lucide-react'
 import { PressMeetLinks } from '@/components/press/meet-links'
+import { ResultUpload } from '@/components/competitions/result-upload'
 import { DynamicMapWrapper } from '@/components/competitions/DynamicMapWrapper'
 import { Modal } from '@/components/ui/modal'
 import { useForm } from 'react-hook-form'
@@ -163,13 +164,16 @@ export default function CompetitionsPage() {
           </div>
         </div>
         {canEdit && (
-          <button 
-            onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm shrink-0 whitespace-nowrap w-full sm:w-auto"
-          >
-            <Plus className="w-5 h-5 shrink-0" />
-            새 대회 등록
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+            <ResultUpload />
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm shrink-0 whitespace-nowrap w-full sm:w-auto"
+            >
+              <Plus className="w-5 h-5 shrink-0" />
+              새 대회 등록
+            </button>
+          </div>
         )}
       </div>
 

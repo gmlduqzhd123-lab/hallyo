@@ -18,7 +18,7 @@ function PersonalRecords({ id }: { id: string }) {
     staleTime: 0,
     queryFn: async () => {
       const { data, error } = await createClient().from('records')
-        .select('event_name,record_time,record_date,match_type').eq('athlete_id', id).eq('is_deleted', false)
+        .select('event_name,record_time,record_date,match_type').eq('athlete_id', id).eq('is_deleted', false).not('event_name', 'like', '%계영%')
         .order('record_date', { ascending: false }).order('created_at', { ascending: false })
       if (error) throw error
       return data.sort(newestFirst)

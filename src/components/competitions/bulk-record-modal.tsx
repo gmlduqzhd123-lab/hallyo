@@ -9,10 +9,9 @@ import { SwimTimeInput } from '@/components/ui/swim-time-input'
 import { timeProblem } from '@/lib/swim-times'
 import { Modal } from '@/components/ui/modal'
 import { addRecordsBulk, type BulkRecordRow } from '@/app/actions/records'
-import { normalizeEventName, parseDateCell, parseRecordTime } from '@/lib/record-import'
+import { EventPicker } from './event-picker'
+import { eventOptions, normalizeEventName, parseDateCell, parseRecordTime } from '@/lib/record-import'
 import type { AthleteSummary } from '@/types/database'
-
-type EventOption = { key: string; label: string }
 
 // 엑셀에서 읽은 한 줄 (저장할 수 있으면 row, 아니면 problem)
 type PreviewRow = { line: number; name: string; event: string; time: string; row?: BulkRecordRow; problem?: string }
@@ -25,11 +24,10 @@ interface BulkRecordModalProps {
   defaultDate: string
   athletes: AthleteSummary[]
   participantIds: string[]
-  eventOptions: EventOption[]
 }
 
 // 대회 기록 한꺼번에 입력: 종목 하나를 고르고 참가 선수 기록을 표에 한 번에 적거나, 엑셀 파일로 올립니다.
-export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultDate, athletes, participantIds, eventOptions }: BulkRecordModalProps) {
+export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultDate, athletes, participantIds }: BulkRecordModalProps) {
   const [tab, setTab] = useState<'table' | 'excel'>('table')
   const [eventName, setEventName] = useState('')
   const [matchType, setMatchType] = useState('')
@@ -176,18 +174,7 @@ export function BulkRecordModal({ isOpen, onClose, onSaved, scheduleId, defaultD
           <>
             <div>
               <label className="block text-sm font-bold text-accent-navy mb-2">종목</label>
-              <div className="flex flex-wrap gap-2">
-                {eventOptions.map((o) => (
-                  <button
-                    key={o.key}
-                    type="button"
-                    onClick={() => setEventName(o.key)}
-                    className={`px-3 py-1.5 rounded-2xl text-sm font-bold transition-all ${eventName === o.key ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                  >
-                    {o.label}
-                  </button>
-                ))}
-              </div>
+              <EventPicker value={eventName} onChange={setEventName} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">

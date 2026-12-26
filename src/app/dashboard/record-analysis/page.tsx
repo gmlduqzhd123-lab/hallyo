@@ -88,7 +88,7 @@ function RecordAnalysisContent() {
       const { data, error } = await supabase
         .from('records')
         .select('*')
-        .eq('is_deleted', false)
+        .eq('is_deleted', false).not('event_name', 'like', '%계영%')
       if (error) throw error
       return data as SwimRecord[]
     }
