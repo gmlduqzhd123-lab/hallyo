@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
+import { eventOptions as EVENT_OPTIONS } from '@/lib/record-import'
 import { SwimTimeInput } from '@/components/ui/swim-time-input'
 import { timeProblem } from '@/lib/swim-times'
 import { Controller, useForm } from 'react-hook-form'
@@ -23,17 +24,6 @@ const recordSchema = z.object({
 })
 
 type FormValues = z.infer<typeof recordSchema>
-
-const EVENT_OPTIONS = [
-  { key: '자유형50M', label: '자유형 50M' },
-  { key: '자유형100M', label: '자유형 100M' },
-  { key: '자유형200M', label: '자유형 200M' },
-  { key: '배영50M', label: '배영 50M' },
-  { key: '평영50M', label: '평영 50M' },
-  { key: '평영100M', label: '평영 100M' },
-  { key: '접영50M', label: '접영 50M' },
-  { key: '접영100M', label: '접영 100M' },
-]
 
 export default function AddAthleteRecord({ athleteId, userRole, schedules }: { athleteId: string, userRole: string, schedules: { id: string; title: string }[] }) {
   const [isOpen, setIsOpen] = useState(false)

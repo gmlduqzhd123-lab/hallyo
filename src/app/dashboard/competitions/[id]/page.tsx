@@ -7,6 +7,8 @@ import { ArrowLeft, Trophy, Plus, ListPlus, Trash2, MapPin, Users, UserPlus, Che
 import { Modal } from '@/components/ui/modal'
 import { CompetitionCoverage } from '@/components/press/meet-links'
 import { BulkRecordModal } from '@/components/competitions/bulk-record-modal'
+import { EventPicker } from '@/components/competitions/event-picker'
+import { groupRaceResults, isRelay } from '@/lib/record-import'
 import { SwimTimeInput } from '@/components/ui/swim-time-input'
 import { timeProblem } from '@/lib/swim-times'
 import { Controller, useForm, useWatch } from 'react-hook-form'
@@ -144,17 +146,6 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
   })
 
   const selectedEventName = useWatch({ control, name: 'event_name' })
-
-  const EVENT_OPTIONS = [
-    { key: '자유형50M', label: '자유형 50M' },
-    { key: '자유형100M', label: '자유형 100M' },
-    { key: '자유형200M', label: '자유형 200M' },
-    { key: '배영50M', label: '배영 50M' },
-    { key: '평영50M', label: '평영 50M' },
-    { key: '평영100M', label: '평영 100M' },
-    { key: '접영50M', label: '접영 50M' },
-    { key: '접영100M', label: '접영 100M' },
-  ]
 
   const addMutation = useMutation({
     mutationFn: async (data: FormValues) => {
@@ -368,6 +359,23 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
     return <div className="py-12 text-center text-slate-400">대회 정보를 불러오는 중...</div>
   }
 
+  const recordActions = (record: SwimRecord) => (
+    <div className="flex justify-end gap-1">
+      <button
+        aria-label="기록 수정" onClick={() => handleOpenEditRecordModal(record)}
+        className="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-colors inline-flex"
+      >
+        <Edit2 className="w-4 h-4" />
+      </button>
+      <button
+        aria-label="기록 삭제" onClick={() => { if(confirm('기록을 삭제하시겠습니까?')) delMutation.mutate(record.id) }}
+        className="text-rose-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors inline-flex"
+      >
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </div>
+  )
+
   if (!competition) {
     return <div className="py-12 text-center text-slate-400">대회 정보를 찾을 수 없습니다.</div>
   }
@@ -483,7 +491,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
               <th className="px-6 py-4">종목</th>
               <th className="px-6 py-4 text-center">경기 구분</th>
               <th className="px-6 py-4 text-center">순위</th>
-              <th className="px-6 py-4">기록 (초)</th>
+              <th className="px-6 py-4">기록</th>
               <th className="px-6 py-4">기록일</th>
               {canEdit && <th className="px-6 py-4 text-right">관리</th>}
             </tr>
@@ -498,9 +506,12 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
                 <td colSpan={7} className="px-6 py-12 text-center text-slate-400 font-medium">등록된 결과가 없습니다.</td>
               </tr>
             ) : (
-              records?.map((record) => (
+              groupRaceResults(records ?? []).map(({ record, members }) => (
                 <tr key={record.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-6 py-4 font-bold text-accent-navy">{record.athletes?.name}</td>
+                  <td className="px-6 py-4 font-bold text-accent-navy">
+                    {isRelay(record.event_name) && <span className="block text-xs text-primary">단체전 · 확인된 선수</span>}
+                    {members.map(member => member.athletes?.name).join(' · ')}
+                  </td>
                   <td className="px-6 py-4 text-slate-700 font-medium">{record.event_name}</td>
                   <td className="px-6 py-4 text-center">
                     {record.match_type ? (
@@ -533,20 +544,16 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
                   <td className="px-6 py-4 text-slate-500">{format(new Date(record.record_date), 'yyyy.MM.dd')}</td>
                   {canEdit && (
                     <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-1">
-                        <button 
-                          onClick={() => handleOpenEditRecordModal(record)}
-                          className="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition-colors inline-flex"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button 
-                          onClick={() => { if(confirm('기록을 삭제하시겠습니까?')) delMutation.mutate(record.id) }}
-                          className="text-rose-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors inline-flex"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
+                      {members.length === 1 ? recordActions(record) : (
+                        <details>
+                          <summary className="cursor-pointer text-primary">선수별 관리</summary>
+                          {members.map(member => (
+                            <div key={member.id} className="flex justify-end items-center gap-2">
+                              {member.athletes?.name}{recordActions(member)}
+                            </div>
+                          ))}
+                        </details>
+                      )}
                     </td>
                   )}
                 </tr>
@@ -685,7 +692,6 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
           defaultDate={competition.date}
           athletes={pickableAthletes ?? []}
           participantIds={competition.participants ?? []}
-          eventOptions={EVENT_OPTIONS}
         />
       )}
 
@@ -704,22 +710,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
 
           <div>
             <label className="block text-sm font-bold text-accent-navy mb-2">종목 선택</label>
-            <div className="flex flex-wrap gap-2">
-              {EVENT_OPTIONS.map(event => (
-                <button
-                  key={event.key}
-                  type="button"
-                  onClick={() => setValue('event_name', event.key, { shouldValidate: true })}
-                  className={`px-4 py-2 rounded-2xl text-sm font-bold transition-all ${
-                    selectedEventName === event.key
-                      ? 'bg-blue-600 text-white shadow-md scale-105'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {event.label}
-                </button>
-              ))}
-            </div>
+            <EventPicker value={selectedEventName} onChange={value => setValue('event_name', value, { shouldValidate: true })} />
             <input type="hidden" {...register('event_name')} />
             {errors.event_name && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.event_name.message}</p>}
           </div>
@@ -771,22 +762,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
 
           <div>
             <label className="block text-sm font-bold text-accent-navy mb-2">종목 선택</label>
-            <div className="flex flex-wrap gap-2">
-              {EVENT_OPTIONS.map(event => (
-                <button
-                  key={event.key}
-                  type="button"
-                  onClick={() => setValue('event_name', event.key, { shouldValidate: true })}
-                  className={`px-4 py-2 rounded-2xl text-sm font-bold transition-all ${
-                    selectedEventName === event.key
-                      ? 'bg-blue-600 text-white shadow-md scale-105'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {event.label}
-                </button>
-              ))}
-            </div>
+            <EventPicker value={selectedEventName} onChange={value => setValue('event_name', value, { shouldValidate: true })} />
             <input type="hidden" {...register('event_name')} />
             {errors.event_name && <p className="text-rose-500 text-xs font-bold mt-2 ml-1">{errors.event_name.message}</p>}
           </div>

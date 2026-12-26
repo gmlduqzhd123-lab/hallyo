@@ -40,7 +40,7 @@ export function PbChartModal({ isOpen, onClose, athleteId, athleteName }: Props)
         .from('records')
         .select('*')
         .eq('athlete_id', athleteId)
-        .eq('is_deleted', false)
+        .eq('is_deleted', false).not('event_name', 'like', '%계영%')
         .order('record_date', { ascending: true })
 
       if (error) throw new Error(error.message)
