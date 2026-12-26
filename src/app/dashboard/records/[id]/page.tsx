@@ -10,44 +10,43 @@ import { newestFirst, summarizeTimes } from '@/lib/swim-times'
 import { AthleteAwards } from '@/components/awards/roster'
 import { PUBLIC_ATHLETE_COLUMNS } from '@/lib/athletes'
 
-export default async function AthleteRecordsPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params
-  const id = resolvedParams.id
-  const supabase = await createClient()
-
-  const { data: athlete, error: athleteError } = await supabase
-    .from('athletes')
-    .select(PUBLIC_ATHLETE_COLUMNS)
-    .eq('id', id)
-    .single()
-
+async function recordEditor(supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = !user ? { data: null } : await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user?.id)
-    .single()
-  const userRole = profile?.role || ''
-
-  const { data: recordRows, error: recordsError } = await supabase
-    .from('records')
-    .select('*, schedules(title, location)')
-    .eq('athlete_id', id)
-    .eq('is_deleted', false)
-    .order('record_date', { ascending: false })
-  if (athleteError || recordsError || !athlete) {
-    return <div className="panel p-5" role="alert">기록을 불러오지 못했습니다. <Link className="text-primary underline" href="/dashboard/records">목록에서 다시 선택</Link></div>
-  }
-  const records = recordRows as SwimRecord[] | null
+  if (!user) return null
+  const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single()
+  if (!profile || !['admin', 'developer', 'coach'].includes(profile.role)) return null
 
   const { data: schedules } = await supabase
     .from('schedules')
     .select('id, title')
     .eq('type', 'competition')
     .order('date', { ascending: false })
+  return { role: profile.role, schedules: schedules ?? [] }
+}
+
+export default async function AthleteRecordsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const supabase = await createClient()
+  const [athleteResult, recordResult, editor] = await Promise.all([
+    supabase.from('athletes').select(PUBLIC_ATHLETE_COLUMNS).eq('id', id).eq('is_deleted', false).maybeSingle(),
+    supabase.from('records').select('*, schedules(title, location)')
+      .eq('athlete_id', id).eq('is_deleted', false).order('record_date', { ascending: false }),
+    recordEditor(supabase),
+  ])
+  if (athleteResult.error || recordResult.error) throw new Error('선수 기록 조회 실패')
+  const athlete = athleteResult.data
+  if (!athlete) {
+    return (
+      <div className="panel p-5 space-y-4">
+        <p role="alert">선수 정보를 찾을 수 없습니다.</p>
+        <Link href="/dashboard/records" scroll={false} className="utility">선수 목록으로 돌아가기</Link>
+      </div>
+    )
+  }
+  const records = recordResult.data as SwimRecord[]
 
   const recordsByEvent = Object.groupBy(
-    (records ?? []).sort(newestFirst), record => normalizeEventName(record.event_name)
+    records.sort(newestFirst), record => normalizeEventName(record.event_name)
   )
 
   return (
@@ -77,7 +76,7 @@ export default async function AthleteRecordsPage({ params }: { params: Promise<{
           </div>
           <div className="flex flex-wrap gap-2">
             <Link className="utility text-primary" href={'/dashboard/record-analysis?athleteId=' + id}>기록 분석</Link>
-            <AddAthleteRecord athleteId={id} userRole={userRole} schedules={schedules || []} />
+            {editor && <AddAthleteRecord athleteId={id} userRole={editor.role} schedules={editor.schedules} />}
           </div>
         </div>
       </div>
@@ -113,7 +112,7 @@ export default async function AthleteRecordsPage({ params }: { params: Promise<{
                 </div>
               )}
 
-              <EventRecordTable eventRecords={eventRecords} userRole={userRole} athleteId={id} />
+              <EventRecordTable eventRecords={eventRecords} userRole={editor?.role ?? ''} athleteId={id} />
             </div>
           ))
         )}

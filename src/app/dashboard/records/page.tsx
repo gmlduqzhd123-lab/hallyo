@@ -2,10 +2,20 @@
 
 import { useContext, useLayoutEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import Link from 'next/link'
-import { ChevronRight, Search } from 'lucide-react'
+import Link, { useLinkStatus } from 'next/link'
+import { ChevronRight, LoaderCircle, Search } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { ListState } from './list-state'
+
+function RecordLinkStatus() {
+  const { pending } = useLinkStatus()
+  if (!pending) return <ChevronRight size={20} aria-hidden className="text-primary" />
+  return (
+    <span role="status" className="flex shrink-0 items-center gap-2 text-sm text-primary">
+      <LoaderCircle size={18} aria-hidden className="motion-safe:animate-spin" />기록 여는 중
+    </span>
+  )
+}
 
 export default function SchoolRecords() {
   const { filters, update } = useContext(ListState)
@@ -56,12 +66,12 @@ export default function SchoolRecords() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {rows.map(a => (
               <Link key={a.id} href={'/dashboard/records/' + a.id} prefetch={false}
-                onClick={() => update({ ...filters, scroll: window.scrollY })}
-                className="panel p-4 flex items-center justify-between hover:border-primary">
+                onNavigate={() => update({ ...filters, scroll: window.scrollY })}
+                className="panel p-4 flex items-center justify-between gap-2 hover:border-primary active:bg-sky-50 has-[[role=status]]:border-primary has-[[role=status]]:bg-sky-50">
                 <span><strong>{a.name}</strong><span className="block text-sm text-slate-600 mt-1">
                   {a.grade ? a.grade + '학년' : '학년 미등록'} · {a.gender === 'M' ? '남' : '여'}
                 </span></span>
-                <ChevronRight size={20} className="text-primary" />
+                <RecordLinkStatus />
               </Link>
             ))}
           </div>
