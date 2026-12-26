@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
 import { User, Activity, LogOut, Shield, CheckCircle, Clock } from 'lucide-react'
 import { logout } from '@/app/actions/auth'
+import { RoleTools } from '@/components/dashboard/role-tools'
+import { HomeUpdates } from '@/components/dashboard/home-updates'
 import type { AuditLog } from '@/types/database'
 
 export default function MyPage() {
@@ -46,9 +48,11 @@ export default function MyPage() {
 
   const roleText = {
     admin: '관리자',
+    developer: '개발자',
     coach: '코치',
     athlete: '선수',
-    parent: '학부모'
+    parents: '학부모',
+    guest: '일반인'
   }[userProfile?.role as string] || userProfile?.role
 
   const actionText = (action: string, table: string) => {
@@ -70,14 +74,14 @@ export default function MyPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+      <div className="flex flex-wrap justify-between items-center gap-3 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-indigo-100 text-indigo-500 rounded-xl">
             <User className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-2xl font-black text-accent-navy">마이 페이지</h1>
-            <p className="text-sm text-slate-500 font-medium">내 정보와 최근 활동을 확인하세요.</p>
+            <p className="text-sm text-slate-500 font-medium">내 정보와 일정, 최근 활동을 확인하세요.</p>
           </div>
         </div>
         
@@ -89,6 +93,9 @@ export default function MyPage() {
           로그아웃
         </button>
       </div>
+
+      <RoleTools />
+      <HomeUpdates />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Profile Info */}

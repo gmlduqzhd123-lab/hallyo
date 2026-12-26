@@ -10,10 +10,6 @@ import { poems } from '@/data/poems'
 import { essays } from '@/data/essays'
 import { letters } from '@/data/letters'
 import { quizzes, type Quiz } from '@/data/quizzes'
-import { RoleHome } from '@/components/dashboard/role-home'
-import { QuickLinks } from '@/components/dashboard/quick-links'
-import { HomeAwards } from '@/components/awards/home-summary'
-import { HomeUpdates } from '@/components/dashboard/home-updates'
 import { UpcomingCompetition } from '@/components/dashboard/upcoming-competition'
 
 // Fetch athletes (is_deleted = false)
@@ -155,16 +151,25 @@ export default function DashboardPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       
-      <h1 className="text-2xl text-accent-navy">여수한려초 수영부</h1>
-      <QuickLinks />
-      <RoleHome />
-      <HomeUpdates />
-      <HomeAwards />
+      {/* Header Title */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-600">홈 ✨</h1>
+          <p className="text-slate-500 mt-1 font-medium text-sm sm:text-base break-keep">여수한려초 수영부에 오신 것을 환영합니다! 🐬</p>
+        </div>
+      </div>
+
+      {/* Upcoming Competition D-Day Widget */}
       <UpcomingCompetition />
 
       {/* Stats Widget */}
-      <div className="bg-primary rounded-2xl p-5 text-white">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 h-full">
+      <div className="bg-gradient-to-br from-sky-400 via-blue-400 to-indigo-500 rounded-[28px] p-5 md:p-6 text-white relative overflow-hidden shadow-xl shadow-blue-500/20 min-h-[120px] border border-white/20 flex flex-col justify-center">
+        {/* Decorative background elements */}
+        <div className="hidden md:block absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+        <div className="hidden md:block absolute bottom-0 left-10 w-40 h-40 bg-sky-300/30 rounded-full blur-2xl translate-y-1/2"></div>
+        <div className="absolute top-10 left-1/2 w-20 h-20 bg-pink-300/30 rounded-full blur-xl"></div>
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 h-full">
           {isPending ? (
             <div className="flex items-center gap-3 animate-pulse text-blue-100 font-bold">
               <div className="w-6 h-6 border-4 border-t-white border-white/30 rounded-full animate-spin"></div>
@@ -199,6 +204,59 @@ export default function DashboardPage() {
         </div>
       </div>
 
+
+      {/* Main Navigation Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Left Column: Schedules */}
+        <div className="flex flex-col gap-6">
+          <Link href="/dashboard/competitions" className="flex-1 bg-gradient-to-br from-teal-50 to-emerald-50 rounded-[32px] p-6 sm:p-8 border border-teal-100/50 shadow-sm shadow-teal-500/5 flex items-center group hover:shadow-md hover:shadow-teal-500/10 transition-all relative overflow-hidden">
+            <div className="absolute -bottom-10 -right-10 text-teal-500/5 text-[100px] font-black pointer-events-none transform -rotate-12">🏆</div>
+            <div className="w-16 h-16 bg-white rounded-[20px] shadow-sm flex items-center justify-center mr-4 sm:mr-6 group-hover:scale-110 transition-transform relative z-10 shrink-0">
+              <span className="text-3xl">🏆</span>
+            </div>
+            <div className="relative z-10">
+              <h3 className="font-extrabold text-xl text-teal-900 mb-1">대회 일정</h3>
+              <p className="text-teal-700/70 text-sm font-medium">다가오는 대회 및 준비물 체크</p>
+            </div>
+          </Link>
+
+          <Link href="/dashboard/training" className="flex-1 bg-gradient-to-br from-amber-50 to-orange-50 rounded-[32px] p-6 sm:p-8 border border-amber-100/50 shadow-sm shadow-amber-500/5 flex items-center group hover:shadow-md hover:shadow-amber-500/10 transition-all relative overflow-hidden">
+            <div className="absolute -bottom-10 -right-10 text-amber-500/5 text-[100px] font-black pointer-events-none transform -rotate-12">💪</div>
+            <div className="w-16 h-16 bg-white rounded-[20px] shadow-sm flex items-center justify-center mr-4 sm:mr-6 group-hover:scale-110 transition-transform relative z-10 shrink-0">
+              <span className="text-3xl">💪</span>
+            </div>
+            <div className="relative z-10">
+              <h3 className="font-extrabold text-xl text-amber-900 mb-1">훈련 일정</h3>
+              <p className="text-amber-700/70 text-sm font-medium">오늘의 훈련 프로그램 및 스케줄</p>
+            </div>
+          </Link>
+        </div>
+
+        {/* Shortcuts: Records & Analysis */}
+        <div className="flex flex-col gap-6">
+          <Link href="/dashboard/records" className="flex-1 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-[32px] p-6 sm:p-8 border border-indigo-100/50 shadow-sm shadow-indigo-500/5 flex items-center group hover:shadow-md hover:shadow-indigo-500/10 transition-all relative overflow-hidden">
+            <div className="absolute -bottom-10 -right-10 text-indigo-500/5 text-[100px] font-black pointer-events-none transform -rotate-12">⏱️</div>
+            <div className="w-16 h-16 bg-white rounded-[20px] shadow-sm flex items-center justify-center mr-4 sm:mr-6 group-hover:scale-110 transition-transform relative z-10 shrink-0">
+              <span className="text-3xl">⏱️</span>
+            </div>
+            <div className="relative z-10">
+              <h3 className="font-extrabold text-xl text-indigo-900 mb-1">선수 기록</h3>
+              <p className="text-indigo-700/70 text-sm font-medium">우리 팀 선수들의 공식 기록 관리</p>
+            </div>
+          </Link>
+
+          <Link href="/dashboard/record-analysis" className="flex-1 bg-gradient-to-br from-rose-50 to-pink-50 rounded-[32px] p-6 sm:p-8 border border-rose-100/50 shadow-sm shadow-rose-500/5 flex items-center group hover:shadow-md hover:shadow-rose-500/10 transition-all relative overflow-hidden">
+            <div className="absolute -bottom-10 -right-10 text-rose-500/5 text-[100px] font-black pointer-events-none transform -rotate-12">📈</div>
+            <div className="w-16 h-16 bg-white rounded-[20px] shadow-sm flex items-center justify-center mr-4 sm:mr-6 group-hover:scale-110 transition-transform relative z-10 shrink-0">
+              <span className="text-3xl">📈</span>
+            </div>
+            <div className="relative z-10">
+              <h3 className="font-extrabold text-xl text-rose-900 mb-1">기록 분석</h3>
+              <p className="text-rose-700/70 text-sm font-medium">성장 곡선 및 전국 랭킹 데이터</p>
+            </div>
+          </Link>
+        </div>
+      </div>
 
       {/* Random Quote Widget */}
       <div className={`transition-all duration-700 transform ${quote ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>

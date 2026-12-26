@@ -245,7 +245,7 @@ export default function NationwideRecordsPage() {
                         <td className="px-6 py-4 whitespace-nowrap font-bold text-slate-900">
                           {athleteName}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap font-mono font-bold text-blue-600">
+                        <td className="px-6 py-4 whitespace-nowrap font-bold text-blue-600">
                           {safeRecord}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-slate-600">

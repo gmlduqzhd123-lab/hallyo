@@ -144,26 +144,26 @@ export function UpcomingCompetition() {
     <>
       <div 
         onClick={openModal}
-        className="bg-teal-800 rounded-2xl p-0.5 cursor-pointer group relative overflow-hidden"
+        className="bg-gradient-to-r from-rose-500 to-pink-600 rounded-[32px] p-[3px] shadow-lg shadow-rose-500/20 cursor-pointer transform transition-all hover:-translate-y-1 hover:shadow-rose-500/40 group relative overflow-hidden"
       >
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border border-white/20 relative z-10">
+        <div className="bg-white/10 backdrop-blur-md rounded-[29px] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border border-white/20 relative z-10">
           <div className="flex items-center gap-4 sm:gap-6 w-full sm:w-auto">
-            <div className="bg-white text-teal-800 font-black text-2xl sm:text-3xl px-4 py-2 rounded-2xl shadow-inner shrink-0">
+            <div className="bg-white text-rose-600 font-black text-2xl sm:text-3xl px-4 py-2 rounded-2xl shadow-inner shrink-0">
               {dDayText}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-teal-50 font-bold text-sm mb-1 break-keep leading-snug">{upcomingCompetition.location || '장소 미정'}</p>
+              <p className="text-rose-100 font-bold text-sm mb-1 break-keep leading-snug">{upcomingCompetition.location || '장소 미정'}</p>
               <h3 className="text-white font-black text-lg sm:text-xl break-keep leading-snug group-hover:underline underline-offset-4 decoration-2">
                 {upcomingCompetition.title}
               </h3>
             </div>
           </div>
           
-          <button className="flex items-center gap-2 bg-white text-teal-800 font-bold px-5 py-3 rounded-full text-sm shrink-0 w-full sm:w-auto justify-center shadow-md hover:bg-teal-50 transition-colors">
+          <button className="flex items-center gap-2 bg-white text-rose-600 font-bold px-5 py-3 rounded-full text-sm shrink-0 w-full sm:w-auto justify-center shadow-md hover:bg-rose-50 transition-colors">
             <CheckSquare className="w-4 h-4" />
             <span>필수 준비물 체크</span>
-            <ChevronRight className="w-4 h-4 text-teal-600" />
+            <ChevronRight className="w-4 h-4 text-rose-300" />
           </button>
         </div>
       </div>

@@ -376,7 +376,7 @@ export default function CompetitionVideosPage() {
                   defaultValue={editingVideo && !editingVideo.url.includes('drive.google.com') ? editingVideo.url : ''}
                   required 
                   type="url"
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-slate-800 font-mono text-sm"
+                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-slate-800 text-sm"
                   placeholder="https://www.youtube.com/watch?v=..."
                 />
               </div>
@@ -388,7 +388,7 @@ export default function CompetitionVideosPage() {
                   defaultValue={editingVideo && editingVideo.url.includes('drive.google.com') ? editingVideo.url : ''}
                   required 
                   type="url"
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-slate-800 font-mono text-sm"
+                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-slate-800 text-sm"
                   placeholder="https://drive.google.com/file/d/.../view"
                 />
               </div>

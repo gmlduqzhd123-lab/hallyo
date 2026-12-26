@@ -425,7 +425,7 @@ export default function HallOfFamePage() {
                 
                 {record.story && (
                   <div className="mt-2 bg-slate-50 p-5 rounded-2xl text-slate-600 text-sm leading-relaxed relative italic flex-1 border border-slate-100">
-                    <span className="text-amber-200 text-4xl absolute top-2 left-2 font-serif leading-none">&quot;</span>
+                    <span className="text-amber-200 text-4xl absolute top-2 left-2 leading-none">&quot;</span>
                     <p className="relative z-10 px-4">{record.story}</p>
                   </div>
                 )}

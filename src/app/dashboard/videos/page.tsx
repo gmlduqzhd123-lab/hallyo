@@ -334,7 +334,7 @@ export default function TrainingVideosPage() {
                 name="url" 
                 required 
                 type="url"
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-800 font-mono text-sm"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-800 text-sm"
                 placeholder="https://www.youtube.com/watch?v=..."
               />
             </div>
