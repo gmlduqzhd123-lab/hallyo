@@ -1,5 +1,7 @@
 'use client'
 
+import { PressHistory } from '@/components/press/history'
+import { AwardHistory, HistoryDetail } from '@/components/awards/stories'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
@@ -145,6 +147,8 @@ export default function HistoryPage() {
         )}
       </div>
 
+      <PressHistory />
+      <AwardHistory />
       {isPending ? (
         <div className="flex justify-center py-20">
           <div className="w-10 h-10 border-4 border-t-orange-500 border-orange-200 rounded-full animate-spin"></div>
@@ -186,6 +190,7 @@ export default function HistoryPage() {
                       <p className="text-slate-600 text-sm whitespace-pre-wrap wrap-anywhere leading-relaxed">{history.description}</p>
                     )}
                     
+                    <HistoryDetail date={history.date} title={history.title} />
                     {(['admin', 'developer'].includes(userRole as string) || history.created_by === userId) && (
                       <div className="absolute top-4 right-4 flex opacity-0 group-hover:opacity-100 transition-opacity gap-1">
                         <button 

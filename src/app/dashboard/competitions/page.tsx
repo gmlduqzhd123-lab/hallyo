@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
 import { Calendar, Plus, Trash2, MapPin, Edit2, List, Map as MapIcon } from 'lucide-react'
+import { PressMeetLinks } from '@/components/press/meet-links'
 import { DynamicMapWrapper } from '@/components/competitions/DynamicMapWrapper'
 import { Modal } from '@/components/ui/modal'
 import { useForm } from 'react-hook-form'
@@ -34,7 +35,7 @@ export default function CompetitionsPage() {
   const supabase = createClient()
   const queryClient = useQueryClient()
 
-  const { data: competitions, isPending } = useQuery({
+  const { data: competitions, isPending, isError, refetch } = useQuery({
     queryKey: ['competitions'],
     queryFn: async () => {
       // 비회원은 대회 이름·날짜·장소만 읽을 수 있습니다 (참가 선수·숙소·비고는 DB 컬럼 권한으로 막힘)
@@ -148,23 +149,23 @@ export default function CompetitionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 panel p-4 sm:p-6">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-rose-100 text-rose-500 rounded-xl shrink-0">
+          <div className="p-3 bg-sky-50 text-primary rounded-xl shrink-0">
             <Calendar className="w-6 h-6" />
           </div>
           <div>
             <PageHeader 
               title="대회 일정" 
               settingKey="desc_competitions" 
-              defaultDescription="참가할 대회의 세부 정보와 기록을 관리하세요." 
+              defaultDescription="대회 날짜와 장소를 확인하세요."
             />
           </div>
         </div>
         {canEdit && (
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 bg-rose-500 hover:bg-rose-600 text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-rose-500/30 shrink-0 whitespace-nowrap w-full sm:w-auto"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm shrink-0 whitespace-nowrap w-full sm:w-auto"
           >
             <Plus className="w-5 h-5 shrink-0" />
             새 대회 등록
@@ -175,10 +176,11 @@ export default function CompetitionsPage() {
       {/* View Tabs */}
       <div className="flex p-1.5 bg-white rounded-2xl border border-slate-100 w-full sm:w-fit shadow-sm">
         <button
+          aria-pressed={view === 'list'}
           onClick={() => setView('list')}
           className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold transition-all ${
             view === 'list' 
-              ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' 
+              ? 'bg-primary text-white'
               : 'text-slate-500 hover:bg-slate-50'
           }`}
         >
@@ -186,10 +188,11 @@ export default function CompetitionsPage() {
           목록 보기
         </button>
         <button
+          aria-pressed={view === 'map'}
           onClick={() => setView('map')}
           className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold transition-all ${
             view === 'map' 
-              ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' 
+              ? 'bg-primary text-white'
               : 'text-slate-500 hover:bg-slate-50'
           }`}
         >
@@ -198,7 +201,9 @@ export default function CompetitionsPage() {
         </button>
       </div>
 
-      {view === 'map' ? (
+      {isError ? (
+        <p role="alert">대회 일정을 불러오지 못했습니다. <button className="utility" onClick={() => refetch()}>다시 시도</button></p>
+      ) : view === 'map' ? (
         <DynamicMapWrapper competitions={competitions || []} />
       ) : (
         <div className="space-y-4">
@@ -225,10 +230,10 @@ export default function CompetitionsPage() {
               .join(', ')
             
             return (
-            <div key={comp.id} className={`bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-100 flex gap-2 sm:gap-4 justify-between items-center transition-all group ${isExpired ? 'opacity-50 grayscale hover:opacity-75' : 'hover:shadow-md hover:border-blue-200'}`}>
-              <Link href={`/dashboard/competitions/${comp.id}`} className="flex-1 block cursor-pointer min-w-0">
+            <div key={comp.id} className={`panel p-4 sm:p-6 flex gap-2 sm:gap-4 justify-between items-center transition-all group ${isExpired ? 'bg-slate-50' : 'hover:shadow-md hover:border-blue-200'}`}>
+              <div className="flex-1 min-w-0">
                 <div className="flex flex-col xl:flex-row xl:items-center gap-2 xl:gap-3 mb-3">
-                  <span className={`w-fit inline-block px-3 py-1.5 rounded-full text-xs font-bold border break-keep ${isExpired ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-rose-100 text-rose-600 border-rose-200'}`}>
+                  <span className={`w-fit inline-block px-3 py-1.5 rounded-full text-xs font-bold border break-keep ${isExpired ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-teal-50 text-teal-800 border-teal-200'}`}>
                     {format(new Date(comp.date), 'yyyy년 MM월 dd일')}
                     {comp.end_date ? ` ~ ${format(new Date(comp.end_date), 'yyyy년 MM월 dd일')}` : ''}
                   </span>
@@ -264,7 +269,10 @@ export default function CompetitionsPage() {
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 min-w-0">
-                  <h2 className="text-xl sm:text-2xl font-bold text-accent-navy group-hover:text-blue-600 transition-colors break-keep truncate w-full whitespace-normal line-clamp-2">{comp.title}</h2>
+                  <h2 className="text-xl sm:text-2xl font-bold text-accent-navy group-hover:text-blue-600 transition-colors break-keep truncate w-full whitespace-normal line-clamp-2">
+                    {userRole ? <Link href={`/dashboard/competitions/${comp.id}`}>{comp.title}</Link> : comp.title}
+                  </h2>
+                  <PressMeetLinks compact year={Number(comp.date.slice(0, 4))} title={comp.title} />
                   {participantNames && (
                     <p className="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 break-keep leading-relaxed w-fit mt-1">
                       {participantNames}
@@ -272,10 +280,10 @@ export default function CompetitionsPage() {
                   )}
                   {comp.description && <p className="text-slate-500 mt-1 text-sm line-clamp-2 break-keep">{comp.description}</p>}
                 </div>
-              </Link>
-              
-              <div className="flex flex-col sm:flex-row items-center sm:ml-4 pl-2 sm:pl-4 border-l border-slate-100 gap-1 shrink-0">
-                <Link href={`/dashboard/competitions/${comp.id}`} className="p-2 sm:p-3 text-slate-300 group-hover:text-blue-500 transition-colors rounded-xl hover:bg-blue-50">
+              </div>
+
+              {userRole && <div className="flex flex-col sm:flex-row items-center sm:ml-4 pl-2 sm:pl-4 border-l border-slate-100 gap-1 shrink-0">
+                <Link aria-label={comp.title + ' 상세'} href={`/dashboard/competitions/${comp.id}`} className="p-2 sm:p-3 text-slate-300 group-hover:text-blue-500 transition-colors rounded-xl hover:bg-blue-50">
                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </Link>
                 {canEdit && (
@@ -286,7 +294,7 @@ export default function CompetitionsPage() {
                     <Trash2 className="w-5 h-5" />
                   </button>
                 )}
-              </div>
+              </div>}
             </div>
           )})
         )}
@@ -330,7 +338,7 @@ export default function CompetitionsPage() {
                     type="checkbox" 
                     value={athlete.id} 
                     {...register('participants')} 
-                    className="w-4 h-4 text-rose-500 rounded border-slate-300 focus:ring-rose-500"
+                    className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"
                   />
                   <span className="text-sm font-medium text-slate-700">
                     {athlete.name} {athlete.grade ? <span className="text-slate-400 text-xs">({athlete.grade}학년)</span> : ''}
@@ -347,7 +355,7 @@ export default function CompetitionsPage() {
 
           <div className="pt-4 flex gap-3">
             <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3.5 rounded-2xl font-bold text-slate-500 bg-slate-100 hover:bg-slate-200">취소</button>
-            <button type="submit" disabled={addMutation.isPending} className="flex-1 py-3.5 rounded-2xl font-bold text-white bg-rose-500 hover:bg-rose-600 shadow-lg shadow-rose-500/30">등록하기</button>
+            <button type="submit" disabled={addMutation.isPending} className="flex-1 py-3.5 rounded-2xl font-bold text-white bg-primary hover:bg-primary-hover shadow-sm">등록하기</button>
           </div>
         </form>
       </Modal>

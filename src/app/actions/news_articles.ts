@@ -1,11 +1,13 @@
 'use server'
 
+import { safeArticleUrl } from '@/lib/article-url'
 import { removePhotoFileIfUnused } from '@/lib/photo-files'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { NewsArticleInput } from '@/types/database'
 
 export async function addNewsArticle(data: NewsArticleInput) {
+  if (!safeArticleUrl(data.article_url)) return { error: '유효한 기사 주소를 입력하세요.' }
   const supabase = await createClient()
   
   const { data: userData } = await supabase.auth.getUser()
@@ -30,11 +32,12 @@ export async function addNewsArticle(data: NewsArticleInput) {
 
   if (error) return { error: '기사 등록에 실패했습니다: ' + error.message }
   
-  revalidatePath('/dashboard/news-articles')
+  revalidatePath('/dashboard/news-articles/registered')
   return { success: true }
 }
 
 export async function updateNewsArticle(id: string, data: NewsArticleInput) {
+  if (!safeArticleUrl(data.article_url)) return { error: '유효한 기사 주소를 입력하세요.' }
   const supabase = await createClient()
   
   const { data: userData } = await supabase.auth.getUser()
@@ -58,7 +61,7 @@ export async function updateNewsArticle(id: string, data: NewsArticleInput) {
 
   if (error) return { error: '기사 수정에 실패했습니다: ' + error.message }
   
-  revalidatePath('/dashboard/news-articles')
+  revalidatePath('/dashboard/news-articles/registered')
   return { success: true }
 }
 
@@ -81,6 +84,6 @@ export async function deleteNewsArticle(id: string) {
 
   await removePhotoFileIfUnused(supabase, article?.photo_url)
   
-  revalidatePath('/dashboard/news-articles')
+  revalidatePath('/dashboard/news-articles/registered')
   return { success: true }
 }

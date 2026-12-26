@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
-import { useForm } from 'react-hook-form'
+import { SwimTimeInput } from '@/components/ui/swim-time-input'
+import { timeProblem } from '@/lib/swim-times'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation } from '@tanstack/react-query'
@@ -13,7 +15,7 @@ import { parseTimeInput } from '@/utils/time'
 
 const recordSchema = z.object({
   event_name: z.string().min(1, '종목을 선택해주세요.'),
-  record_time: z.string().min(1, '기록을 입력해주세요.'),
+  record_time: z.string().refine(value => !timeProblem(value), '기록을 확인하세요.'),
   record_date: z.string().min(10, '기록일을 선택해주세요.'),
   match_type: z.string().optional().nullable(),
   rank: z.string().optional().nullable(),
@@ -37,7 +39,7 @@ export default function AddAthleteRecord({ athleteId, userRole, schedules }: { a
   const [isOpen, setIsOpen] = useState(false)
   const canEdit = ['admin', 'developer'].includes(userRole) || userRole === 'coach'
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<FormValues>({
+  const { register, control, handleSubmit, formState: { errors }, reset } = useForm<FormValues>({
     resolver: zodResolver(recordSchema),
     defaultValues: {
       record_date: new Date().toISOString().split('T')[0]
@@ -104,17 +106,10 @@ export default function AddAthleteRecord({ athleteId, userRole, schedules }: { a
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-bold text-accent-navy mb-1">기록 (초)</label>
-              <input 
-                type="text" 
-                {...register('record_time')} 
-                className="w-full px-4 py-3 rounded-2xl border bg-slate-50" 
-                placeholder="예: 1:02.09 또는 25.43" 
-              />
-              {errors.record_time && <p className="text-rose-500 text-xs font-bold mt-1 ml-1">{errors.record_time.message}</p>}
-            </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Controller control={control} name="record_time" defaultValue="" render={({ field, fieldState }) => (
+              <SwimTimeInput value={field.value} onChange={field.onChange} inputRef={field.ref} error={fieldState.error?.message} />
+            )} />
             <div>
               <label className="block text-sm font-bold text-accent-navy mb-1">기록일</label>
               <input type="date" {...register('record_date')} className="w-full px-4 py-3 rounded-2xl border bg-slate-50" />

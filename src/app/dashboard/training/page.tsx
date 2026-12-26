@@ -195,21 +195,16 @@ export default function SchedulePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden">
-        {/* Cute background decoration */}
-        <div className="hidden md:block absolute -top-4 -right-4 w-24 h-24 bg-sky-100 rounded-full blur-2xl opacity-60"></div>
-        <div className="hidden md:block absolute -bottom-4 right-12 w-20 h-20 bg-pink-100 rounded-full blur-2xl opacity-60"></div>
-        
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 panel p-4 sm:p-6 relative overflow-hidden">
         <div className="flex items-center gap-3 relative z-10">
-          <div className="p-3 bg-gradient-to-br from-blue-100 to-sky-100 text-primary rounded-2xl shadow-sm shrink-0">
+          <div className="p-3 bg-sky-50 text-primary rounded-xl shrink-0">
             <CalendarIcon className="w-6 h-6" />
           </div>
           <div>
             <PageHeader 
-              title="일정 관리" 
-              icon="🗓️"
+              title="훈련 일정"
               settingKey="desc_training" 
-              defaultDescription="훈련 및 대회 일정을 확인하고 관리하세요!" 
+              defaultDescription="훈련과 대회 일정을 달력에서 확인하세요."
             />
           </div>
         </div>
@@ -217,7 +212,7 @@ export default function SchedulePage() {
         {isAuthorized && (
           <button 
             onClick={() => { setSelectedDate(undefined); setSelectedEventData(null); setIsModalOpen(true); }}
-            className="relative z-10 w-full sm:w-auto flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-primary/30 active:scale-95 shrink-0 whitespace-nowrap"
+            className="relative z-10 w-full sm:w-auto flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />
             새 일정 추가
@@ -225,7 +220,7 @@ export default function SchedulePage() {
         )}
       </div>
 
-      <div className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100 h-[750px] calendar-wrapper relative overflow-hidden">
+      <div className="panel p-3 lg:p-6 h-[750px] calendar-wrapper relative overflow-hidden">
         {/* Soft gradient background for the whole wrapper */}
         <div className="absolute inset-0 bg-gradient-to-b from-slate-50/50 to-white pointer-events-none"></div>
         

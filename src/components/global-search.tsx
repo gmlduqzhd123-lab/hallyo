@@ -109,12 +109,12 @@ export function GlobalSearch() {
   }
 
   return (
-    <div ref={wrapperRef} className="relative z-50 flex items-center">
+    <div ref={wrapperRef} className="relative min-w-0 z-50 flex items-center">
       {/* Search Input Container */}
       <div 
         className={`flex items-center rounded-full transition-all duration-300 overflow-hidden ${
           isExpanded 
-            ? 'w-full md:w-80 px-4 py-2 ring-2 ring-primary/20 bg-white border border-primary/30 shadow-sm' 
+            ? 'w-full md:w-64 lg:w-80 px-4 py-2 ring-2 ring-primary/20 bg-white border border-primary/30 shadow-sm'
             : 'w-10 h-10 items-center justify-center cursor-pointer bg-slate-100 hover:bg-slate-200 md:w-64 md:px-4 md:py-2 md:justify-start md:bg-slate-100'
         }`}
         onClick={() => !isExpanded && handleExpand()}
@@ -122,9 +122,10 @@ export function GlobalSearch() {
         <Search className={`w-5 h-5 text-slate-500 flex-shrink-0 ${!isExpanded ? 'mx-auto md:mx-0' : ''}`} />
         <input 
           ref={inputRef}
+          aria-label="선수, 학교, 종목 검색"
           type="text"
           placeholder="선수, 학교, 종목명 검색..."
-          className={`bg-transparent outline-none text-sm transition-all duration-300 placeholder:text-slate-400 ${
+          className={`min-w-0 bg-transparent outline-none text-sm transition-all duration-300 placeholder:text-slate-400 ${
             isExpanded ? 'w-full opacity-100 ml-2' : 'w-0 opacity-0 md:w-full md:opacity-100 md:ml-2'
           }`}
           value={query}
@@ -135,7 +136,7 @@ export function GlobalSearch() {
 
       {/* Dropdown Results */}
       {isExpanded && debouncedQuery.trim().length > 0 && (
-        <div className="absolute top-full mt-2 left-0 right-0 md:w-80 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+        <div className="fixed top-16 left-3 right-3 md:absolute md:top-full md:left-auto md:right-0 md:mt-2 md:w-80 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
           {isFetching ? (
             <div className="flex flex-col items-center justify-center py-8 text-slate-400">
               <Loader2 className="w-6 h-6 animate-spin mb-2 text-primary" />
