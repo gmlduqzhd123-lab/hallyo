@@ -1,5 +1,6 @@
 'use client'
 
+import { TeamHistory } from '@/components/program/history'
 import { PressHistory } from '@/components/press/history'
 import { AwardHistory, HistoryDetail } from '@/components/awards/stories'
 import { useState } from 'react'
@@ -148,6 +149,7 @@ export default function HistoryPage() {
       </div>
 
       <PressHistory />
+      <TeamHistory />
       <AwardHistory />
       {isPending ? (
         <div className="flex justify-center py-20">

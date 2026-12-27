@@ -7,6 +7,7 @@ import { ArrowLeft, Trophy, Plus, ListPlus, Trash2, MapPin, Users, UserPlus, Che
 import { Modal } from '@/components/ui/modal'
 import { CompetitionCoverage } from '@/components/press/meet-links'
 import { competitionPeriod } from '@/lib/plan-format'
+import { MeetHighlight } from '@/components/program/season'
 import { PlanDetails, PlaceContact } from '@/components/competitions/plan-details'
 import { BulkRecordModal } from '@/components/competitions/bulk-record-modal'
 import { EventPicker } from '@/components/competitions/event-picker'
@@ -422,6 +423,12 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
+      {canEdit && <div className="flex flex-wrap gap-2">
+        <Link className="utility text-primary" href={'/dashboard/program?tab=meet&schedule=' + competition.id}>대회 준비·사후 평가</Link>
+        <Link className="utility text-primary" href={'/dashboard/program?tab=study&schedule=' + competition.id}>보충학습</Link>
+        <Link className="utility text-primary" href={'/dashboard/program?tab=safety&schedule=' + competition.id}>안전 점검</Link>
+      </div>}
+      <MeetHighlight meet={competition} />
       <CompetitionCoverage date={competition.date} title={competition.title} />
       <div className="flex flex-wrap justify-between items-center gap-3 mt-12 mb-6">
         <h2 className="text-2xl font-black text-accent-navy flex items-center gap-2">

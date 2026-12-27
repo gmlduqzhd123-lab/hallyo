@@ -1,3 +1,4 @@
+import { MentoringStory } from '@/components/program/history'
 import Link from 'next/link'
 import { ArrowRight, ChevronRight, GraduationCap } from 'lucide-react'
 import { pressSource, archive, pressPeriod } from '@/lib/press'
@@ -26,6 +27,7 @@ export default function AlumniStories() {
         <p className="mt-2 text-blue-50">한려초 수영장에서 시작해 서로 다른 길을 걸어간 선배들을 만나보세요.</p>
         <Link className="mt-4 utility text-primary" href="#parents">학부모 진학 안내 <ArrowRight size={15} /></Link>
       </section>
+      <MentoringStory />
       <section className="panel p-5 sm:p-6">
         <h2 className="text-xl text-accent-navy">첫 수영 수업에서 파리 올림픽까지</h2>
         <p className="text-sm leading-relaxed mt-3">한려초 1학년 때 수영을 시작한 선배는 소년체전 접영 50m에서 두 차례 은메달을 땄습니다. 문수중에서 훈련을 이어갔고, 충무고 재학 시절 인터뷰에서 국가대표가 되기까지의 과정을 직접 소개했습니다. 2024년에는 파리 올림픽 대표로 선발됐습니다.</p>

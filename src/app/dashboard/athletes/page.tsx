@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
@@ -288,6 +289,8 @@ export default function AthletesPage() {
         />
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
+          {['admin', 'developer', 'coach'].includes(userRole as string) &&
+            <Link className="utility text-primary" href="/dashboard/program?tab=recruit">입부 신청 관리</Link>}
           {/* 엑셀 다운로드: 관리자, 개발자, 코치 */}
           {(['admin', 'developer', 'coach'].includes(userRole as string)) && (
             <button 

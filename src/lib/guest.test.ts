@@ -13,6 +13,7 @@ describe('isGuestPath', () => {
     expect(isGuestPath('/storage/photos/a.jpg')).toBe(true)
   })
   it('대회 일정은 목록만, 상세는 회원 전용', () => {
+    expect(isGuestPath('/dashboard/program')).toBe(false)
     expect(isGuestPath('/dashboard/awards')).toBe(true)
     expect(isGuestPath('/dashboard/awards/private')).toBe(false)
     expect(isGuestPath('/api/awards')).toBe(false)

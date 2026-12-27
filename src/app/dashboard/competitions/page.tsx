@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
 import { Calendar, Plus, Trash2, MapPin, Edit2, List, Map as MapIcon } from 'lucide-react'
 import { PressMeetLinks } from '@/components/press/meet-links'
+import { SeasonResults } from '@/components/program/season'
 import { PlanUpload } from '@/components/competitions/plan-upload'
 import { competitionPeriod, splitPlan } from '@/lib/plan-format'
 import { ResultUpload } from '@/components/competitions/result-upload'
@@ -169,7 +170,7 @@ export default function CompetitionsPage() {
             <PlanUpload />
             <ResultUpload />
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => { reset({ type: "competition" }); setIsModalOpen(true) }}
               className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm shrink-0 whitespace-nowrap w-full sm:w-auto"
             >
               <Plus className="w-5 h-5 shrink-0" />
@@ -178,6 +179,11 @@ export default function CompetitionsPage() {
           </div>
         )}
       </div>
+
+      {competitions && <SeasonResults meets={competitions} member={Boolean(userRole)} onRegister={canEdit ? title => {
+        reset({ type: 'competition', title, date: '', end_date: '', location: '', description: '', participants: [] })
+        setIsModalOpen(true)
+      } : undefined} />}
 
       {/* View Tabs */}
       <div className="flex p-1.5 bg-white rounded-2xl border border-slate-100 w-full sm:w-fit shadow-sm">

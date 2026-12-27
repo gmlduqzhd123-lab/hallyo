@@ -1,0 +1,36 @@
+.program :is(select, textarea, input:not([type=checkbox])) {
+  width:100%; min-width:0; max-width:100%; min-height:44px; display:block; padding:10px 12px;
+  margin-top:5px; border:1px solid #d2deeb; background:#f8fafc; border-radius:12px;
+  color:#18355a; font-size:15px; overflow:hidden; text-overflow:ellipsis;
+}
+.program textarea { overflow:auto; }
+.program input[type=checkbox] { accent-color:#0047ab; width:18px; height:18px; flex-shrink:0; }
+.program :is(label,fieldset,summary,li) { min-width:0; }
+.program label { color:#385072; font-size:14px; }
+.program button:disabled { opacity:.6; }
+.program-report h2 { font-size:18px; color:#003e87; margin-bottom:8px; }
+.program-report table { width:100%; table-layout:fixed; margin:10px 0; }
+.program-report :is(td,th) { text-align:center; border-bottom:1px solid #dbe5ee; padding:8px 4px; overflow-wrap:anywhere; }
+.program-report th { color:#164a86; background:#edf5ff; }
+.program-report :is(td,th):first-child { text-align:left; width:40%; }
+@media(max-width:500px) {
+  .program-report table { font-size:12px; }
+  .program :is(input,select,textarea) { font-size:16px; }
+}
+@media print {
+  body:has(.program) { background:white; color:#102943; print-color-adjust:exact; }
+  body:has(.program) :is(aside,header,footer,nav,dialog,button,[data-sonner-toaster]),
+  body:has(.program) main > div:not(:has(.program)),
+  .program > :not(.program-report):not(:has(.program-report)),
+  .program:not(:has(.program-report)) { display:none !important; }
+  body:has(.program) :is(main, main > div, div:has(>main), .program, .program-report) {
+    display:block; padding:0; margin:0; min-height:0; max-width:none; border:0; box-shadow:none;
+  }
+  .program-report { font-size:9pt; line-height:1.4; }
+  .program-report h1 { font-size:17pt; }
+  .program-report h2 { font-size:12pt; margin-bottom:3pt; break-after:avoid; }
+  .program-report :is(p,td,th) { font-size:9pt; }
+  .program-report :is(td,th) { padding:2pt 4pt; }
+  .program-report :is(tr,p) { break-inside:avoid; }
+  .program-report section { margin-top:10pt; margin-bottom:0; }
+}

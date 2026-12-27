@@ -7,6 +7,8 @@ import { ko } from 'date-fns/locale'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
+import Link from 'next/link'
+import { WeeklyTraining } from '@/components/program/weekly'
 import { AddScheduleModal } from '@/components/schedules/add-schedule-modal'
 import { Plus, Calendar as CalendarIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -209,7 +211,9 @@ export default function SchedulePage() {
           </div>
         </div>
 
-        {isAuthorized && (
+        {isAuthorized && <div className="flex flex-wrap gap-2">
+          <WeeklyTraining />
+          <Link href="/dashboard/program?tab=training" className="utility text-primary">훈련 일지·출석</Link>
           <button 
             onClick={() => { setSelectedDate(undefined); setSelectedEventData(null); setIsModalOpen(true); }}
             className="relative z-10 w-full sm:w-auto flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-sm active:scale-95 shrink-0 whitespace-nowrap"
@@ -217,7 +221,7 @@ export default function SchedulePage() {
             <Plus className="w-5 h-5" />
             새 일정 추가
           </button>
-        )}
+        </div>}
       </div>
 
       <div className="panel p-3 lg:p-6 h-[750px] calendar-wrapper relative overflow-hidden">
