@@ -30,7 +30,7 @@ export function AppFooter({ className = '' }: { className?: string }) {
         <button type="button" onClick={copyLink} className={chip}>{copied ? '✅ 복사했어요' : '🔗 링크 복사'}</button>
       </div>
       <p className="break-keep">
-        © 2026 엽쌤 · 달디단. All rights reserved. ·{' '}
+        © 2026 엽쌤 · 찰떡쌤. All rights reserved. ·{' '}
         <a href={HUB_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-slate-600">
           엽쌤의 다른 앱 보기 →
         </a>
