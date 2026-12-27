@@ -3,9 +3,11 @@
 import { useState, use } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
-import { ArrowLeft, Trophy, Plus, ListPlus, Trash2, MapPin, Users, UserPlus, Check, Building, Utensils, ExternalLink, Edit2 } from 'lucide-react'
+import { ArrowLeft, Trophy, Plus, ListPlus, Trash2, MapPin, Users, UserPlus, Check, Building, Utensils, Edit2 } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { CompetitionCoverage } from '@/components/press/meet-links'
+import { competitionPeriod } from '@/lib/plan-format'
+import { PlanDetails, PlaceContact } from '@/components/competitions/plan-details'
 import { BulkRecordModal } from '@/components/competitions/bulk-record-modal'
 import { EventPicker } from '@/components/competitions/event-picker'
 import { groupRaceResults, isRelay } from '@/lib/record-import'
@@ -387,11 +389,11 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
         목록으로 돌아가기
       </Link>
 
-      <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group">
+      <div className="bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group">
         {canEdit && (
           <button 
             onClick={handleOpenEditCompModal}
-            className="absolute top-6 right-6 z-20 p-2 text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 rounded-xl transition-all opacity-0 group-hover:opacity-100 shadow-sm"
+            className="absolute top-4 right-4 z-20 p-2 text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 rounded-xl transition-all lg:opacity-0 group-hover:opacity-100 focus:opacity-100 shadow-sm"
             title="대회 정보 수정"
           >
             <Edit2 className="w-5 h-5" />
@@ -401,25 +403,27 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
           <Trophy className="w-48 h-48" />
         </div>
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-4 flex-wrap">
-            <span className="bg-rose-100 text-rose-600 px-4 py-1.5 rounded-full text-sm font-black border border-rose-200 whitespace-nowrap">
-              {format(new Date(competition.date), 'yyyy년 MM월 dd일')}
-              {competition.end_date ? ` ~ ${format(new Date(competition.end_date), 'yyyy년 MM월 dd일')}` : ''}
+          <div className="flex items-center gap-3 mb-4 flex-wrap pr-9">
+            <span className="bg-rose-100 text-rose-600 px-4 py-1.5 rounded-full text-sm font-black border border-rose-200 break-keep">
+              {competitionPeriod(competition.date, competition.end_date)}
             </span>
             {competition.location && (
-              <div className="flex items-center gap-1.5 text-slate-600 text-sm font-bold bg-slate-100 px-4 py-1.5 rounded-full whitespace-nowrap">
+              <div className="flex items-center gap-1.5 text-slate-600 text-sm font-bold bg-slate-100 px-4 py-1.5 rounded-full break-keep">
                 <MapPin className="w-4 h-4" />
                 {competition.location}
               </div>
             )}
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-accent-navy mb-3 break-keep leading-tight">{competition.title}</h1>
-          {competition.description && <p className="text-slate-500 text-base md:text-lg break-keep leading-relaxed">{competition.description}</p>}
+          <h1 className="text-2xl md:text-3xl font-black text-accent-navy mb-3 break-keep leading-tight [overflow-wrap:anywhere]">{competition.title}</h1>
+          {userRole && <PlanDetails schedule={competition} onSelect={tab => {
+            setInfoTab(tab)
+            document.getElementById('competition-places')?.focus()
+          }} />}
         </div>
       </div>
 
       <CompetitionCoverage date={competition.date} title={competition.title} />
-      <div className="flex justify-between items-center mt-12 mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mt-12 mb-6">
         <h2 className="text-2xl font-black text-accent-navy flex items-center gap-2">
           <Users className="w-6 h-6 text-indigo-500" />
           참여 선수
@@ -456,24 +460,24 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
          )}
       </div>
 
-      <div className="flex justify-between items-center mt-12 mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mt-12 mb-6">
         <h2 className="text-2xl font-black text-accent-navy flex items-center gap-2">
           <Trophy className="w-6 h-6 text-yellow-500" />
           대회 결과
         </h2>
         {canEdit && (
-          <div className="flex flex-wrap gap-2 justify-end">
+          <div className="flex flex-wrap gap-2 sm:justify-end">
             <button
               id="record-entry"
               onClick={() => setIsBulkModalOpen(true)}
-              className="flex items-center gap-2 bg-secondary/15 hover:bg-secondary/25 text-primary px-5 py-3 rounded-2xl font-bold transition-all"
+              className="flex items-center gap-2 bg-secondary/15 hover:bg-secondary/25 text-primary px-3 sm:px-5 py-3 rounded-2xl text-sm sm:text-base font-bold transition-all"
             >
               <ListPlus className="w-5 h-5" />
               한꺼번에 입력
             </button>
             <button 
               onClick={handleOpenModal}
-              className="flex items-center gap-2 bg-accent-navy hover:bg-blue-900 text-white px-5 py-3 rounded-2xl font-bold transition-all shadow-lg"
+              className="flex items-center gap-2 bg-accent-navy hover:bg-blue-900 text-white px-3 sm:px-5 py-3 rounded-2xl text-sm sm:text-base font-bold transition-all shadow-lg"
             >
               <Plus className="w-5 h-5" />
               기록 등록
@@ -485,7 +489,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
       <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm mb-12">
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left whitespace-nowrap">
-          <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm font-bold">
+          <thead className={records?.length ? "bg-slate-50 border-b border-slate-100 text-slate-500 text-sm font-bold" : "hidden"}>
             <tr>
               <th className="px-6 py-4">선수명</th>
               <th className="px-6 py-4">종목</th>
@@ -565,9 +569,10 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Places Information Tabs */}
-      <div className="mt-12 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div id="competition-places" tabIndex={-1} className="mt-12 scroll-mt-24 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="flex border-b border-slate-100">
           <button
+            aria-pressed={infoTab === 'accommodations'}
             onClick={() => setInfoTab('accommodations')}
             className={`flex-1 py-4 font-bold flex items-center justify-center gap-2 transition-colors ${
               infoTab === 'accommodations' 
@@ -579,6 +584,7 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
             숙소 정보
           </button>
           <button
+            aria-pressed={infoTab === 'restaurants'}
             onClick={() => setInfoTab('restaurants')}
             className={`flex-1 py-4 font-bold flex items-center justify-center gap-2 transition-colors ${
               infoTab === 'restaurants' 
@@ -607,79 +613,24 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
             )}
           </div>
 
-          {infoTab === 'accommodations' ? (
-            <div className="grid md:grid-cols-2 gap-4">
-              {(!competition.accommodations || competition.accommodations.length === 0) ? (
-                <p className="text-slate-400 text-center py-8 col-span-full">등록된 숙소 정보가 없습니다.</p>
-              ) : (
-                competition.accommodations.map((place: Place) => (
-                  <div key={place.id} className="border border-slate-100 rounded-2xl p-5 hover:border-indigo-100 hover:shadow-md transition-all group">
-                    <div className="flex justify-between items-start mb-3">
-                      <h4 className="font-black text-lg text-slate-800">{place.name}</h4>
-                      {canEdit && (
-                        <div className="flex gap-2 opacity-0 lg:opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => handleOpenPlaceModal(place)} className="text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 p-1.5 rounded-lg"><Edit2 className="w-4 h-4" /></button>
-                          <button onClick={() => handleDeletePlace(place.id)} className="text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 p-1.5 rounded-lg"><Trash2 className="w-4 h-4" /></button>
-                        </div>
-                      )}
+          <div className="grid md:grid-cols-2 gap-4">
+            {!competition[infoTab]?.length ? (
+              <p className="text-slate-500 text-center py-8 col-span-full">등록된 {infoTab === 'accommodations' ? '숙소' : '식당'} 정보가 없습니다.</p>
+            ) : competition[infoTab].map(place => (
+              <div key={place.id} className="border border-slate-100 rounded-2xl p-4 sm:p-5 hover:shadow-md transition-all min-w-0 break-keep [overflow-wrap:anywhere]">
+                <div className="flex justify-between items-start mb-3 gap-2">
+                  <h4 className="font-black text-lg text-slate-800">{place.name}</h4>
+                  {canEdit && (
+                    <div className="flex gap-2 shrink-0">
+                      <button aria-label={place.name + ' 수정'} onClick={() => handleOpenPlaceModal(place)} className="text-slate-500 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 p-2 rounded-lg"><Edit2 className="w-4 h-4" /></button>
+                      <button aria-label={place.name + ' 삭제'} onClick={() => handleDeletePlace(place.id)} className="text-slate-500 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 p-2 rounded-lg"><Trash2 className="w-4 h-4" /></button>
                     </div>
-                    <div className="space-y-2 text-sm">
-                      <p className="flex items-start gap-2 text-slate-600">
-                        <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
-                        <span>{place.address}</span>
-                      </p>
-                      {place.contact && (
-                        <p className="text-slate-600">
-                          <span className="font-bold text-slate-400 mr-2">연락처</span>{place.contact}
-                        </p>
-                      )}
-                      {place.link && (
-                        <a href={place.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-indigo-500 hover:text-indigo-700 font-bold mt-2">
-                          네이버 지도 보기 <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 gap-4">
-              {(!competition.restaurants || competition.restaurants.length === 0) ? (
-                <p className="text-slate-400 text-center py-8 col-span-full">등록된 식당 정보가 없습니다.</p>
-              ) : (
-                competition.restaurants.map((place: Place) => (
-                  <div key={place.id} className="border border-slate-100 rounded-2xl p-5 hover:border-orange-100 hover:shadow-md transition-all group">
-                    <div className="flex justify-between items-start mb-3">
-                      <h4 className="font-black text-lg text-slate-800">{place.name}</h4>
-                      {canEdit && (
-                        <div className="flex gap-2 opacity-0 lg:opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => handleOpenPlaceModal(place)} className="text-slate-400 hover:text-orange-600 bg-slate-50 hover:bg-orange-50 p-1.5 rounded-lg"><Edit2 className="w-4 h-4" /></button>
-                          <button onClick={() => handleDeletePlace(place.id)} className="text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 p-1.5 rounded-lg"><Trash2 className="w-4 h-4" /></button>
-                        </div>
-                      )}
-                    </div>
-                    <div className="space-y-2 text-sm">
-                      <p className="flex items-start gap-2 text-slate-600">
-                        <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
-                        <span>{place.address}</span>
-                      </p>
-                      {place.contact && (
-                        <p className="text-slate-600">
-                          <span className="font-bold text-slate-400 mr-2">연락처</span>{place.contact}
-                        </p>
-                      )}
-                      {place.link && (
-                        <a href={place.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-orange-500 hover:text-orange-700 font-bold mt-2">
-                          네이버 지도 보기 <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+                  )}
+                </div>
+                <PlaceContact place={place} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/utils/supabase/client'
 import { Calendar, Plus, Trash2, MapPin, Edit2, List, Map as MapIcon } from 'lucide-react'
 import { PressMeetLinks } from '@/components/press/meet-links'
+import { PlanUpload } from '@/components/competitions/plan-upload'
+import { competitionPeriod, splitPlan } from '@/lib/plan-format'
 import { ResultUpload } from '@/components/competitions/result-upload'
 import { DynamicMapWrapper } from '@/components/competitions/DynamicMapWrapper'
 import { Modal } from '@/components/ui/modal'
@@ -13,7 +15,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { addSchedule, softDeleteSchedule, updateScheduleLocation } from '@/app/actions/schedules'
 import { toast } from 'sonner'
-import { format } from 'date-fns'
 import Link from 'next/link'
 import { PageHeader } from '@/components/ui/page-header'
 import type { AthleteSummary, Schedule } from '@/types/database'
@@ -150,7 +151,7 @@ export default function CompetitionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 panel p-4 sm:p-6">
+      <div className="flex flex-col xl:flex-row xl:justify-between xl:items-center gap-4 panel p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-sky-50 text-primary rounded-xl shrink-0">
             <Calendar className="w-6 h-6" />
@@ -164,7 +165,8 @@ export default function CompetitionsPage() {
           </div>
         </div>
         {canEdit && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap xl:justify-end">
+            <PlanUpload />
             <ResultUpload />
             <button
               onClick={() => setIsModalOpen(true)}
@@ -221,6 +223,8 @@ export default function CompetitionsPage() {
             endDate.setHours(23, 59, 59, 999)
             const isExpired = endDate.getTime() < new Date().getTime()
             
+            const { notes, rows } = splitPlan(userRole ? comp.description : null)
+            const headcount = rows.find(r => r.key === '인원')?.value
             const participantNames = comp.participants
               ?.map((id) => athletes?.find((a) => a.id === id))
               .filter((a): a is AthleteSummary => Boolean(a))
@@ -238,8 +242,7 @@ export default function CompetitionsPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex flex-col xl:flex-row xl:items-center gap-2 xl:gap-3 mb-3">
                   <span className={`w-fit inline-block px-3 py-1.5 rounded-full text-xs font-bold border break-keep ${isExpired ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-teal-50 text-teal-800 border-teal-200'}`}>
-                    {format(new Date(comp.date), 'yyyy년 MM월 dd일')}
-                    {comp.end_date ? ` ~ ${format(new Date(comp.end_date), 'yyyy년 MM월 dd일')}` : ''}
+                    {competitionPeriod(comp.date, comp.end_date)}
                   </span>
                   <div className="flex items-center gap-1.5 text-slate-500 text-sm font-medium shrink-0 z-10 relative">
                     <button 
@@ -273,16 +276,17 @@ export default function CompetitionsPage() {
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 min-w-0">
-                  <h2 className="text-xl sm:text-2xl font-bold text-accent-navy group-hover:text-blue-600 transition-colors break-keep truncate w-full whitespace-normal line-clamp-2">
+                  <h2 className="text-xl sm:text-2xl font-bold text-accent-navy group-hover:text-blue-600 transition-colors break-keep w-full whitespace-normal [overflow-wrap:anywhere]">
                     {userRole ? <Link href={`/dashboard/competitions/${comp.id}`}>{comp.title}</Link> : comp.title}
                   </h2>
                   <PressMeetLinks compact year={Number(comp.date.slice(0, 4))} title={comp.title} />
-                  {participantNames && (
+                  {headcount && <p className="text-sm text-primary break-keep">참가계획 · {headcount}</p>}
+                  {userRole && participantNames && (
                     <p className="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 break-keep leading-relaxed w-fit mt-1">
                       {participantNames}
                     </p>
                   )}
-                  {comp.description && <p className="text-slate-500 mt-1 text-sm line-clamp-2 break-keep">{comp.description}</p>}
+                  {notes && <p className="text-slate-500 mt-1 text-sm line-clamp-2 break-keep">{notes}</p>}
                 </div>
               </div>
 
