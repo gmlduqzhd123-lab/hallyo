@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Medal, Users, Calendar, CalendarDays, BookOpen, Video, Bell, Settings, Menu, X, LogOut, Home, Image as ImageIcon, Film, History, Trophy, Code2, User, Timer, Newspaper, Activity, Swords, Target, ArrowUp, Download, QrCode, LogIn, Compass } from 'lucide-react'
+import { ClipboardList, Medal, Users, Calendar, CalendarDays, BookOpen, Video, Bell, Settings, Menu, X, LogOut, Home, Image as ImageIcon, Film, History, Trophy, Code2, User, Timer, Newspaper, Activity, Swords, Target, ArrowUp, Download, QrCode, LogIn, Compass } from 'lucide-react'
 import { logout } from '../actions/auth'
 import { createClient } from '@/utils/supabase/client'
 import { useQuery } from '@tanstack/react-query'
@@ -38,6 +38,7 @@ const sections: { title: string; items: NavItem[] }[] = [
   ] },
   { title: '내 활동과 관리', items: [
     { name: '마이 페이지', icon: User, href: '/dashboard/mypage' },
+    { name: '수영부 운영', icon: ClipboardList, href: '/dashboard/program', restrictedTo: ['admin', 'developer', 'coach'] },
     { name: '상담 일지', icon: BookOpen, href: '/dashboard/counseling', restrictedTo: ['admin', 'developer', 'coach'] },
     { name: '개발 일지', icon: Code2, href: '/dashboard/developers' },
     { name: '환경 설정', icon: Settings, href: '/dashboard/settings', restrictedTo: ['developer'] },

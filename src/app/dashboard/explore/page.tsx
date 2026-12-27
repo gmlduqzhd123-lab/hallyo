@@ -9,7 +9,7 @@ const more = [
   { name: '순위 시뮬레이터', desc: '내 기록이면 전국 몇 위일까?', icon: Target, href: '/dashboard/rank-simulator' },
   { name: '수영 관련 영상', desc: '영법별 훈련 영상 모음', icon: Video, href: '/dashboard/videos' },
   { name: '수영부 연혁', desc: '한려초 수영부가 걸어온 길', icon: History, href: '/dashboard/history' },
-  { name: '동문과 진학', desc: '선배들의 이야기와 학부모 안내', icon: GraduationCap, href: '/dashboard/news-articles/stories' },
+  { name: '동문과 진학', desc: '선배들의 이야기와 입부·진학 안내', icon: GraduationCap, href: '/dashboard/news-articles/stories' },
   { name: '보도 기사', desc: '55개 주제와 연도별 보도 통계', icon: Newspaper, href: '/dashboard/news-articles' },
   { name: '명예의 전당', desc: '빛나는 수상 기록', icon: Trophy, href: '/dashboard/hall-of-fame' },
   { name: '개발 일지', desc: '이 앱을 만든 사람들', icon: Code2, href: '/dashboard/developers' },

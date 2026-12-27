@@ -6,6 +6,7 @@ import { User, Activity, LogOut, Shield, CheckCircle, Clock } from 'lucide-react
 import { logout } from '@/app/actions/auth'
 import { RoleTools } from '@/components/dashboard/role-tools'
 import { HomeUpdates } from '@/components/dashboard/home-updates'
+import { Reflection } from '@/components/program/reflection'
 import type { AuditLog } from '@/types/database'
 
 export default function MyPage() {
@@ -61,7 +62,8 @@ export default function MyPage() {
       schedules: '일정',
       videos: '영상',
       competitions: '대회',
-      photos: '사진'
+      photos: '사진',
+      swim_program_entries: '수영부 운영 일지'
     }[table] || table
 
     switch(action) {
@@ -95,6 +97,7 @@ export default function MyPage() {
       </div>
 
       <RoleTools />
+      {userProfile?.status === 'approved' && userProfile.role === 'athlete' && <Reflection />}
       <HomeUpdates />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

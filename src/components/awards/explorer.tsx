@@ -1,5 +1,6 @@
 'use client'
 
+import { AwardGrid } from '@/components/program/history'
 import Link from 'next/link'
 import { useContext, useState } from 'react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
@@ -68,6 +69,7 @@ export function AwardExplorer({ year, scope, meet }: { year: string; scope: stri
           </section>
           {rows.length ? <>
             <MedalSummary rows={rows} />
+            <AwardGrid rows={rows} />
             <ReportActions rows={rows} filters={filters} />
             <Breakdown key={active} rows={rows} by={active} />
           </> : (
