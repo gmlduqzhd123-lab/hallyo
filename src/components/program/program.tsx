@@ -24,9 +24,31 @@ const guide = {
   career: '선배와의 만남, 상급학교 연계와 학생별 진로 목표를 관리하세요.',
   recruit: '신청부터 테스트와 반 편성까지 관리하세요. 입부 후 등록한 선수를 연결할 수 있습니다.',
 }
-type Props = { data: Reference; entries: Entry[] | null; userId: string; initialTab: Tab; athlete: string; schedule: string }
+type Props = { data: Reference; entries: Entry[] | null; userId: string; initialTab: Tab; athlete: string; schedule: string; installSql: string }
 
-export function Program({ data, entries, userId, initialTab, athlete, schedule }: Props) {
+function InstallGuide({ sql }: { sql: string }) {
+  const [message, setMessage] = useState('')
+  const ref = process.env.NEXT_PUBLIC_SUPABASE_URL?.match(/^https:\/\/([a-z0-9]+)\.supabase\.co\/?$/)?.[1]
+  return <details className="text-sm rounded-xl bg-sky-50 text-accent-navy p-4 space-y-3 print:hidden">
+    <summary className="cursor-pointer text-primary">지도진 공유 일지 설치 안내</summary>
+    <p>Supabase 프로젝트 관리자가 한 번 설치하면 지도진이 여러 기기에서 일지를 함께 사용할 수 있습니다. 기존 기기 일지는 설치 후 직접 가져오세요.</p>
+    {sql ? <>
+      <p>아래 SQL을 복사해 이 프로젝트의 SQL Editor에 붙여 넣고 내용을 확인한 뒤 Run을 누르세요. 기존 대회·선수 자료는 변경하지 않습니다.</p>
+      <textarea aria-label="공유 일지 설치 SQL" readOnly rows={5} value={sql} onFocus={e => e.target.select()} />
+      <div className="flex flex-wrap gap-2">
+        <button className="utility text-primary" type="button" onClick={async () => {
+          try { await navigator.clipboard.writeText(sql); setMessage('설치 SQL을 복사했습니다.') }
+          catch { setMessage('위의 SQL을 선택해 복사하세요.') }
+        }}>설치 SQL 복사</button>
+        {ref && <a className="utility text-primary" href={'https://supabase.com/dashboard/project/' + ref + '/sql/new'} target="_blank" rel="noreferrer">SQL Editor 열기</a>}
+        <button type="button" className="utility" onClick={() => window.location.reload()}>설치 후 새로고침</button>
+      </div>
+      {message && <p role="status">{message}</p>}
+    </> : <p>설치 파일은 저장소의 supabase/manual/2026-12-27_swim_program.sql입니다. 앱 관리자 또는 개발자에게 설치를 요청하세요.</p>}
+  </details>
+}
+
+export function Program({ data, entries, userId, initialTab, athlete, schedule, installSql }: Props) {
   const [tab, setTab] = useState(initialTab)
   const [person, setPerson] = useState(athlete)
   const [session, setSession] = useState(schedule)
@@ -107,6 +129,7 @@ export function Program({ data, entries, userId, initialTab, athlete, schedule }
       })}
     </nav>
 
+    {locked && <InstallGuide sql={installSql} />}
     {store.local && !locked ? <div className="text-sm bg-amber-50 rounded-xl p-4 flex items-center gap-3 justify-between flex-wrap print:hidden">
       <p>이 브라우저에만 암호화해 저장합니다. 기기 변경·사이트 데이터 삭제 전에 백업하세요.</p>
       <button type="button" className="utility" onClick={store.backup}>암호화 백업</button>
