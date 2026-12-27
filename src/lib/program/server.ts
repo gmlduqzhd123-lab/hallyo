@@ -11,7 +11,7 @@ export async function staffSession() {
   if (!user) return null
   const { data: profile } = await db.from('users').select('role,status').eq('id', user.id).single()
   if (profile?.status !== 'approved' || !isAwardStaff(profile.role)) return null
-  return { db, userId: user.id }
+  return { db, userId: user.id, role: profile.role }
 }
 type Db = Awaited<ReturnType<typeof createClient>>
 
