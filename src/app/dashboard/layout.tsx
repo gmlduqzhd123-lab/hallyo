@@ -13,7 +13,7 @@ import { AppFooter } from '@/components/app-footer'
 import { GUEST_HOME, isGuestPath } from '@/lib/guest'
 import { DashboardRole } from '@/components/dashboard/role'
 
-type NavItem = { name: string; icon: typeof Home; href: string; restrictedTo?: string[] }
+type NavItem = { name: string; icon: typeof Home; href: string; restrictedTo?: string[]; hideFromMenu?: boolean }
 const sections: { title: string; items: NavItem[] }[] = [
   { title: '기록과 선수', items: [
     { name: '선수 명단', icon: Users, href: '/dashboard/athletes' },
@@ -38,7 +38,7 @@ const sections: { title: string; items: NavItem[] }[] = [
   ] },
   { title: '내 활동과 관리', items: [
     { name: '마이 페이지', icon: User, href: '/dashboard/mypage' },
-    { name: '수영부 운영', icon: ClipboardList, href: '/dashboard/program', restrictedTo: ['admin', 'developer', 'coach'] },
+    { name: '수영부 운영', icon: ClipboardList, href: '/dashboard/program', restrictedTo: ['admin', 'developer', 'coach'], hideFromMenu: true },
     { name: '상담 일지', icon: BookOpen, href: '/dashboard/counseling', restrictedTo: ['admin', 'developer', 'coach'] },
     { name: '개발 일지', icon: Code2, href: '/dashboard/developers' },
     { name: '환경 설정', icon: Settings, href: '/dashboard/settings', restrictedTo: ['developer'] },
@@ -70,11 +70,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const home = userRole ? '/dashboard' : GUEST_HOME
   const isActive = (href: string) => pathname === href || (href !== '/dashboard' && pathname.startsWith(href + '/'))
   const homeItem = { href: home, name: userRole ? '홈' : '둘러보기 홈', icon: userRole ? Home : Compass }
-  const visible = sections.map(section => ({
+  const allowed = sections.map(section => ({
     ...section,
     items: section.items.filter(item => userRole
       ? !item.restrictedTo || item.restrictedTo.includes(userRole)
       : isGuestPath(item.href)),
+  }))
+  const visible = allowed.map(section => ({
+    ...section,
+    items: section.items.filter(item => !item.hideFromMenu),
   }))
 
   useEffect(() => {
@@ -139,7 +143,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <header className="flex items-center justify-between gap-3 min-h-16 px-4 lg:px-8 bg-white border-b sticky top-0 z-30">
             <div className="md:hidden">{brand}</div>
             <span className="hidden lg:block font-bold text-slate-700">
-              {visible.flatMap(group => group.items).find(item => isActive(item.href))?.name || homeItem.name}
+              {allowed.flatMap(group => group.items).find(item => isActive(item.href))?.name || homeItem.name}
             </span>
             <div className="hidden md:block lg:ml-auto">{utilities}</div>
             {userRole ? <GlobalSearch /> : <Link href="/login" className="utility text-primary"><LogIn size={16} />로그인</Link>}
