@@ -1,8 +1,6 @@
 'use client'
 
 import { useState, useMemo, Suspense } from 'react'
-import Link from 'next/link'
-import { isAwardStaff } from '@/lib/award-roster'
 import { useSearchParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -405,9 +403,6 @@ function RecordAnalysisContent() {
         icon={<Activity className="w-8 h-8 text-primary" />}
       />
 
-      {isAwardStaff(userRole) && <Link className="utility text-primary" href={'/dashboard/program?tab=step' + (selectedAthleteId === 'ALL' ? '' : '&athlete=' + selectedAthleteId)}>
-        <Target size={17} /> STEP 맞춤 지도 일지
-      </Link>}
       <div className="panel p-4 sm:p-6 mb-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>

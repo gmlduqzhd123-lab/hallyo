@@ -423,11 +423,6 @@ export default function CompetitionDetailPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
-      {canEdit && <div className="flex flex-wrap gap-2">
-        <Link className="utility text-primary" href={'/dashboard/program?tab=meet&schedule=' + competition.id}>대회 준비·사후 평가</Link>
-        <Link className="utility text-primary" href={'/dashboard/program?tab=study&schedule=' + competition.id}>보충학습</Link>
-        <Link className="utility text-primary" href={'/dashboard/program?tab=safety&schedule=' + competition.id}>안전 점검</Link>
-      </div>}
       <MeetHighlight meet={competition} />
       <CompetitionCoverage date={competition.date} title={competition.title} />
       <div className="flex flex-wrap justify-between items-center gap-3 mt-12 mb-6">

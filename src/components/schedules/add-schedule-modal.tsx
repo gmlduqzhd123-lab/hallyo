@@ -95,8 +95,6 @@ export function AddScheduleModal({ isOpen, onClose, initialDate, initialData }: 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={initialData ? "일정 수정" : "새로운 일정 등록"}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        
-        {initialData?.type === 'training' && <a href={'/dashboard/program?tab=training&schedule=' + initialData.id} className="utility text-primary">이 훈련의 출결·일지 열기</a>}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-bold text-accent-navy mb-1">일정 구분</label>
